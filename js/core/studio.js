@@ -67,7 +67,8 @@
     rate: 1, semis: 0, canShift: false,
     tracks: {}, metro: { on: false, vol: 0.7, mult: 1 }, countIn: 0,
     loop: { a: null, b: null, on: false },
-    an: null, chords: [], key: '', marks: [], plan: [], sections: [], shift: 0
+    an: null, chords: [], key: '', marks: [], plan: [], sections: [], shift: 0,
+    lineTimes: null, lineSource: '', phrases: null
   };
   const listeners = new Set();
   const emit = (e) => listeners.forEach((fn) => { try { fn(e); } catch (err) { console.error(err); } });
@@ -250,6 +251,62 @@
     return id;
   }
 
+  // ---------------------------------------------------------------------
+  // Letra a la par (línea por línea)
+  // ---------------------------------------------------------------------
+  const monoOf = (b) => {
+    if (b.numberOfChannels === 1) return b.getChannelData(0);
+    const a = b.getChannelData(0), c = b.getChannelData(1), o = new Float32Array(a.length);
+    for (let i = 0; i < a.length; i++) o[i] = (a[i] + c[i]) * 0.5;
+    return o;
+  };
+
+  /** Frases de la voz (solo con pistas de IA). */
+  function findPhrases() {
+    state.phrases = null;
+    if (buffers.voz) { try { state.phrases = App.lyricSync.phrases(monoOf(buffers.voz), buffers.voz.sampleRate); } catch (e) { state.phrases = null; } }
+  }
+
+  /** Tiempos de cada línea: los marcados a mano mandan; si no, automático por la voz. */
+  function computeLines() {
+    state.lineTimes = null; state.lineSource = '';
+    const it = state.item;
+    const song = it && it.songId ? App.model.song(it.songId) : null;
+    if (!song) return;
+    const lines = App.lyricSync.lines(song);
+    if (!lines.length) return;
+    const saved = (song.stems && song.stems.lines) || null;
+    const own = it.lines || null;
+    const pick = [own, saved].find((x) => x && x.times && x.count === lines.length);
+    if (pick) { state.lineTimes = pick.times.slice(); state.lineSource = pick.manual ? 'manual' : 'auto'; return; }
+    if (state.phrases && state.phrases.length > 1) {
+      const t = App.lyricSync.auto(lines, state.phrases);
+      if (t) { state.lineTimes = t; state.lineSource = 'auto'; }
+    }
+  }
+
+  /** Guarda los tiempos de las líneas (y los comparte si es el líder). */
+  async function setLineTimes(times, { manual = true } = {}) {
+    const it = state.item;
+    if (!it || !it.songId) return;
+    const song = App.model.song(it.songId);
+    const count = App.lyricSync.lines(song).length;
+    state.lineTimes = times.slice(); state.lineSource = manual ? 'manual' : 'auto';
+    const rec = { times: state.lineTimes, count, manual, at: Date.now(), by: App.model.me().id };
+    if (!it.shared) await update({ lines: rec });
+    // Compartido con el equipo: el líder actualiza la canción
+    if (App.model.isLeader() && song && song.stems && (it.shared || it.sharedAt)) {
+      App.actions.saveSong(Object.assign(App.utils.clone(song), { stems: Object.assign({}, song.stems, { lines: rec }) }));
+    }
+    emit({ type: 'lines' });
+  }
+
+  /** Adelanta o atrasa toda la letra (segundos). */
+  function nudgeLines(delta) {
+    if (!state.lineTimes) return;
+    return setLineTimes(state.lineTimes.map((t) => Math.max(0, Math.round((t + delta) * 100) / 100)), { manual: state.lineSource === 'manual' });
+  }
+
   /** Pistas compartidas por el líder (id = 'sg_' + id de la canción). */
   async function openShared(id) {
     const songId = id.slice(3);
@@ -279,6 +336,8 @@
       state.an = item.an || { bpm: song.bpm || 0, beats: [], downbeat: 0 };
       state.plan = App.yt.planFor(song);
       buildSections();
+      findPhrases();
+      computeLines();
       try { await ensureGraph(); } catch (e) { /* se arma al reproducir */ }
       state.status = 'ready';
       state.mono = false;
@@ -333,7 +392,8 @@
       const files = await App.stemsAI.upload(it.songId, blobs, (p) => { state.sharing = p; emit({ type: 'settings' }); });
       const song = App.model.song(it.songId);
       const an = state.an ? { bpm: state.an.bpm, beats: state.an.beats.map((x) => Math.round(x * 1000) / 1000), downbeat: state.an.downbeat } : null;
-      App.actions.saveSong(Object.assign(App.utils.clone(song), { stems: { files, at: Date.now(), by: App.model.me().id, key: state.key, an, chords: state.chords, marks: state.marks, shift: state.shift, name: it.name } }));
+      const lines = state.lineTimes ? { times: state.lineTimes, count: App.lyricSync.lines(song).length, manual: state.lineSource === 'manual', at: Date.now() } : null;
+      App.actions.saveSong(Object.assign(App.utils.clone(song), { stems: { files, at: Date.now(), by: App.model.me().id, key: state.key, an, chords: state.chords, marks: state.marks, shift: state.shift, name: it.name, lines } }));
       await update({ sharedAt: Date.now() });
     } finally {
       state.sharing = null; emit({ type: 'settings' });
@@ -390,6 +450,7 @@
         }
         setPhase('Preparando el mezclador…', 0.97);
         for (const k of Object.keys(blobs)) buffers[k] = await App.stemsAI.decodeStem(blobs[k]);
+        findPhrases();
         // Compartir solo si es el líder y la canción está en el repertorio
         if (item.songId && App.stemsAI.canShare() && !item.sharedAt) state.autoShare = true;
       }
@@ -413,6 +474,7 @@
           buffers[k] = b;
         });
       }
+      computeLines();
       try { await ensureGraph(); } catch (e) { /* se arma al reproducir */ }
       state.status = 'ready';
       state.mono = buf.numberOfChannels === 1;
@@ -426,7 +488,7 @@
   function unload() {
     stop();
     buffers = {};
-    Object.assign(state, { status: 'idle', item: null, chords: [], marks: [], sections: [], plan: [], an: null, pos: 0 });
+    Object.assign(state, { status: 'idle', item: null, chords: [], marks: [], sections: [], plan: [], an: null, pos: 0, lineTimes: null, lineSource: '', phrases: null });
   }
 
   // ---------------------------------------------------------------------
@@ -649,12 +711,14 @@
       } catch (e) { /* sin letra */ }
     }
     buildSections();
-    await update({ songId: state.item.songId, marks: state.marks, shift: state.shift });
+    state.item.lines = null;
+    computeLines();
+    await update({ songId: state.item.songId, marks: state.marks, shift: state.shift, lines: null });
     emit({ type: 'state' });
   }
 
   App.studio = {
-    MODES, state, list, create, open, remove, unload, linkSong, share,
+    MODES, state, list, create, open, remove, unload, linkSong, share, setLineTimes, nudgeLines, computeLines,
     play, pause, toggle() { if (state.playing) pause(); else play(); }, seek, position,
     setRate, setSemis, setTrack, setMetro, setCountIn, setLoop, loopSection,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); }

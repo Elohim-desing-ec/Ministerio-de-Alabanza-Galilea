@@ -8,6 +8,10 @@
   const U = App.utils, M = App.model, ui = App.ui, I = App.icon, esc = U.esc, S = App.studio, C = App.chords;
   const fmtT = (t) => { t = Math.max(0, t || 0); return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`; };
   let unsub = null;
+  let sync = null;   // marcando la letra a mano: { times, k }
+  let onKey = null;
+  const LS = App.lyricSync;
+  const lineEls = (chart) => Array.from(chart.querySelectorAll('.cl:not(.cl--blank):not(.cl--chords)'));
 
   // ---------------------------------------------------------------------
   // Subir una canción
@@ -220,7 +224,7 @@
               : `<p class="xsmall faint">${song ? 'No se pudieron ubicar las secciones con esta grabación.' : 'Elige la alabanza para ver las secciones y la letra.'}</p>`}
           </section>
 
-          ${song ? `<section class="sd-lyrics card"><h2 class="sd-h">${I('text', 15)} Letra</h2><div class="chart sd-chart" id="sd-chart">${C.render(song.chart, { n: st.shift + st.semis, key: song.key, mode: notation, arrangement: song.arrangement })}</div></section>` : ''}
+          ${song ? lyricsHTML(song, st, notation) : ''}
         </div>
 
         <div class="sd-player">
@@ -291,7 +295,26 @@
   function paintLyrics(pos) {
     const st = S.state;
     const chart = document.getElementById('sd-chart');
-    if (!chart || !st.marks.length) return;
+    if (!chart) return;
+    // Línea por línea (por la voz o marcada a mano)
+    if (st.lineTimes || sync) {
+      const els = lineEls(chart);
+      const idx = sync ? sync.k - 1 : LS.lineAt(st.lineTimes, pos);
+      if (chart.dataset.li === String(idx) && (!sync || chart.dataset.nx === String(sync.k))) return;
+      chart.dataset.li = idx;
+      chart.querySelectorAll('.is-now-line, .is-next-line, .is-past-line').forEach((x) => x.classList.remove('is-now-line', 'is-next-line', 'is-past-line'));
+      els.forEach((el, i) => { if (i < idx) el.classList.add('is-past-line'); });
+      if (sync) { chart.dataset.nx = sync.k; if (els[sync.k]) els[sync.k].classList.add('is-next-line'); }
+      const line = els[idx] || (sync ? els[sync.k] : null);
+      if (line) {
+        if (els[idx]) els[idx].classList.add('is-now-line');
+        const box = chart.closest('.sd-lyrics');
+        const br = box.getBoundingClientRect(), lr = line.getBoundingClientRect();
+        if (lr.top < br.top + 80 || lr.bottom > br.bottom - 60) box.scrollTo({ top: box.scrollTop + (lr.top - br.top) - br.height * 0.32, behavior: 'smooth' });
+      }
+      return;
+    }
+    if (!st.marks.length) return;
     const song = M.song(st.item.songId);
     const ev = App.yt.chordAt(st.marks, st.plan, pos, st.an ? st.an.bpm : 80, P_sub(song));
     const ci = ev ? ev.ci : -1;
@@ -311,6 +334,77 @@
     }
   }
   const P_sub = (song) => App.practice.meterOf(song ? song.time : '4/4').sub;
+
+  /** ¿Puede marcar la letra? En pistas del equipo, solo el líder; en las propias, quien las tiene. */
+  const canSync = () => { const it = S.state.item; return !!(it && it.songId) && (!it.shared || M.isLeader()); };
+
+  function lyricsHTML(song, st, notation) {
+    const total = LS.lines(song).length;
+    const head = `
+      <div class="sd-lyrics-head">
+        <h2 class="sd-h">${I('text', 15)} Letra</h2>
+        <div class="sd-lyrics-tools">
+          ${!sync && st.lineTimes ? `<span class="sd-sync-tag ${st.lineSource === 'manual' ? 'is-manual' : ''}">${I('check', 12)} ${st.lineSource === 'manual' ? 'A la par (marcada)' : 'A la par de la voz'}</span>` : ''}
+          ${!sync && st.lineTimes && canSync() ? `<span class="sd-nudge"><button class="sd-mini" data-sd="nudge-" title="La letra va atrasada: que aparezca 0,2 s antes">${I('chevron-left', 12)} Antes</button><button class="sd-mini" data-sd="nudge+" title="La letra va adelantada: que aparezca 0,2 s después">Después ${I('chevron-right', 12)}</button></span>` : ''}
+          ${!sync && canSync() && total ? `<button class="btn btn--ghost btn--sm" data-sd="sync">${I('hand', 14)} Sincronizar</button>` : ''}
+        </div>
+      </div>`;
+    const bar = sync ? `
+      <div class="sd-syncbar">
+        <p class="small"><strong>Marca cada línea cuando el cantante la empieza.</strong> Toca <em>Marcar</em> o la barra espaciadora. También puedes tocar una línea para corregirla.</p>
+        <div class="sd-sync-next"><span class="xsmall faint">${sync.k < total ? `Línea ${sync.k + 1} de ${total}` : '¡Listo! Ya marcaste todas'}</span><strong>${sync.k < total ? esc(LS.lines(song)[sync.k].text) : 'Toca Guardar'}</strong></div>
+        <div class="sd-sync-actions">
+          <button class="btn btn--primary sd-mark" data-sd="mark" ${sync.k >= total ? 'disabled' : ''}>${I('hand', 16)} Marcar</button>
+          <button class="btn btn--ghost btn--sm" data-sd="sync-undo" ${sync.k ? '' : 'disabled'}>Deshacer</button>
+          <button class="btn btn--soft btn--sm" data-sd="sync-done">${I('check', 14)} Guardar</button>
+          <button class="btn btn--plain btn--sm" data-sd="sync-cancel">Cancelar</button>
+        </div>
+      </div>` : '';
+    const hint = !sync && !st.lineTimes && st.mode !== 'ia' && !st.marks.length ? `<p class="xsmall faint">Para que la letra vaya a la par sola, separa la canción con <strong>IA</strong> (usa la pista de voz) o toca <strong>Sincronizar</strong>.</p>` : '';
+    return `<section class="sd-lyrics card ${sync ? 'is-syncing' : ''}">${head}${bar}${hint}<div class="chart sd-chart ${st.lineTimes || sync ? 'sd-chart--lines' : ''}" id="sd-chart">${C.render(song.chart, { n: st.shift + st.semis, key: song.key, mode: notation, arrangement: song.arrangement })}</div></section>`;
+  }
+
+  function startSync() {
+    const st = S.state, song = M.song(st.item.songId);
+    const total = LS.lines(song).length;
+    sync = { times: st.lineTimes && st.lineTimes.length === total ? st.lineTimes.slice() : new Array(total).fill(null), k: 0, base: st.lineTimes ? st.lineTimes.slice() : null };
+    S.seek(0);
+    if (!st.playing) S.play();
+    S.state.lineTimes = sync.times;
+    App.app.refresh();
+  }
+
+  function markLine(i) {
+    if (!sync) return;
+    const t = Math.max(0, S.position() - 0.12); // compensa el tiempo de reacción
+    sync.times[i] = Math.round(t * 100) / 100;
+    for (let q = i + 1; q < sync.times.length; q++) if (sync.times[q] != null && sync.times[q] <= sync.times[i]) sync.times[q] = null;
+    sync.k = i + 1;
+    S.state.lineTimes = sync.times;
+    App.app.refresh();
+  }
+
+  async function finishSync(save) {
+    if (!sync) return;
+    const st = S.state, song = M.song(st.item.songId);
+    if (!save) {
+      S.state.lineTimes = sync.base; sync = null; S.computeLines(); App.app.refresh(); return;
+    }
+    const times = sync.times.slice();
+    // Las que no se marcaron: se reparten entre las marcadas
+    for (let k = 0; k < times.length; k++) {
+      if (times[k] != null) continue;
+      const prev = k > 0 ? times[k - 1] : 0;
+      let next = null, gap = 1;
+      for (let q = k + 1; q < times.length; q++) { if (times[q] != null) { next = times[q]; gap = q - k + 1; break; } }
+      times[k] = next != null ? prev + (next - prev) / gap : prev + 3;
+    }
+    for (let k = 1; k < times.length; k++) if (times[k] <= times[k - 1]) times[k] = times[k - 1] + 0.05;
+    sync = null;
+    await S.setLineTimes(times.map((x) => Math.round(x * 100) / 100), { manual: true });
+    ui.toast(st.item.shared || st.item.sharedAt ? 'Letra sincronizada. El equipo ya la ve a la par.' : 'Letra sincronizada.', { kind: 'ok' });
+    App.app.refresh();
+  }
 
   function linkSong() {
     const st = S.state;
@@ -373,7 +467,7 @@
           const b = root.querySelector('#sd-bar'); if (b) b.style.width = Math.round(S.state.progress * 100) + '%';
           break;
         }
-        case 'state': case 'settings': render(); break;
+        case 'state': case 'settings': case 'lines': render(); break;
         case 'mix': {
           const anySolo = Object.values(S.state.tracks).some((x) => x.solo);
           Object.entries(S.state.tracks).forEach(([k, tr]) => {
@@ -423,6 +517,13 @@
           case 'noloop': S.setLoop({ a: null, b: null, on: false }); break;
           case 'link': linkSong(); break;
           case 'share': doShare(); break;
+          case 'sync': startSync(); break;
+          case 'mark': if (sync) markLine(Math.min(sync.k, sync.times.length - 1)); break;
+          case 'sync-undo': if (sync && sync.k > 0) { sync.k--; sync.times[sync.k] = null; S.state.lineTimes = sync.times; App.app.refresh(); } break;
+          case 'sync-done': finishSync(true); break;
+          case 'sync-cancel': finishSync(false); break;
+          case 'nudge-': S.nudgeLines(-0.2); break;
+          case 'nudge+': S.nudgeLines(0.2); break;
         }
         return;
       }
@@ -438,6 +539,15 @@
       if (ct) { S.setCountIn(Number(ct.dataset.count)); return; }
       const sec = e.target.closest('[data-sec]');
       if (sec) { const i = Number(sec.dataset.sec); if (e.detail >= 2) { S.loopSection(i); ui.toast(`Repitiendo: ${st.sections[i].name}`); } else S.seek(st.sections[i].t0); return; }
+      const lineEl = e.target.closest('#sd-chart .cl');
+      if (lineEl && (sync || st.lineTimes)) {
+        const i = lineEls(root.querySelector('#sd-chart')).indexOf(lineEl);
+        if (i >= 0) {
+          if (sync) markLine(i);
+          else if (st.lineTimes[i] != null) S.seek(Math.max(0, st.lineTimes[i] - 0.4));
+          return;
+        }
+      }
       const cc = e.target.closest('#sd-chart .cc[data-ci]');
       if (cc && st.marks.length) { const t = App.yt.timeOf(st.marks, st.plan, Number(cc.dataset.ci)); if (t != null) S.seek(Math.max(0, t - 0.5)); }
     });
@@ -451,13 +561,22 @@
         const lbl = root.querySelector(`[data-vol-of="${t.dataset.vol}"]`); if (lbl) lbl.textContent = Math.round(v * 100) + '%';
       }
     });
+    if (onKey) document.removeEventListener('keydown', onKey);
+    onKey = (e) => {
+      if (!sync) return;
+      const tg = e.target;
+      if (tg && tg.closest && tg.closest('input, textarea, select')) return;
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); markLine(Math.min(sync.k, sync.times.length - 1)); }
+      if (e.key === 'Backspace') { e.preventDefault(); if (sync.k > 0) { sync.k--; sync.times[sync.k] = null; S.state.lineTimes = sync.times; App.app.refresh(); } }
+    };
+    document.addEventListener('keydown', onKey);
     // "mix" redibuja; durante el arrastre del volumen no hace falta
     S.open(id);
   }
 
   App.views.estudio = {
     title: 'Estudio',
-    onLeave: () => { S.pause(); if (unsub) unsub(); unsub = null; },
+    onLeave: () => { S.pause(); if (unsub) unsub(); unsub = null; sync = null; if (onKey) document.removeEventListener('keydown', onKey); onKey = null; },
     render(root, id) {
       if (id) player(root, id); else library(root);
     }
