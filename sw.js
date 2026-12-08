@@ -3,7 +3,7 @@
    Estrategia: primero la red (siempre lo más nuevo) y, si no hay conexión,
    lo guardado. Las tipografías y el lector de PDF se guardan al usarse.
    ========================================================================= */
-const CACHE = 'selah-galilea-v22';
+const CACHE = 'selah-galilea-v23';
 const SHELL = [
   "./",
   "assets/icon-180.png",
@@ -99,7 +99,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' = baja la versión nueva del servidor, no la copia guardada del navegador
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -118,8 +119,13 @@ self.addEventListener('fetch', (e) => {
   const allowed = sameOrigin || /fonts\.(googleapis|gstatic)\.com$|cdnjs\.cloudflare\.com$|cdn\.jsdelivr\.net$/.test(url.hostname);
   if (!allowed) return; // APIs de IA y otros servicios: siempre por red
 
+  // Archivos de la app: siempre preguntar al servidor si hay versión nueva
+  // (GitHub Pages hace que el navegador guarde copias 10 minutos).
+  const net = sameOrigin
+    ? (req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(req, { cache: 'no-cache' }))
+    : fetch(req);
   e.respondWith(
-    fetch(req)
+    net
       .then((res) => {
         if (res && (res.ok || res.type === 'opaque')) {
           const copy = res.clone();

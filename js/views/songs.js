@@ -52,7 +52,7 @@
             <span role="cell">${ui.keyBadge(s.key)}</span>
             <span role="cell" class="mono small">${s.bpm || '—'} <span class="faint">· ${esc(M.tempoLabel(s.tempo))}</span></span>
             <span role="cell" class="song-tags">${(s.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</span>
-            <span role="cell" class="small muted song-last">${last ? U.relDay(last) : 'Nunca'}${M.isLeader() && !bev ? `<button class="song-del" data-del="${esc(s.id)}" aria-label="Eliminar ${esc(s.title)}" title="Eliminar">${I('trash', 15)}</button>` : ''}</span>
+            <span role="cell" class="small muted song-last">${last ? U.relDay(last) : 'Nunca'}${M.isLeader() && !bev ? `<button class="song-del" data-del="${esc(s.id)}" aria-label="Eliminar ${esc(s.title)}" title="Eliminar">${I('trash', 15)}<span>Eliminar</span></button>` : ''}</span>
             ${bev ? `<span role="cell" class="song-build-cell">${inSet.has(s.id)
               ? `<button class="btn btn--ghost btn--sm" data-unadd="${esc(s.id)}">${I('check', 14)} En el listado</button>`
               : `<button class="btn btn--soft btn--sm" data-add="${esc(s.id)}">${I('plus', 14)} Agregar</button>`}</span>` : ''}

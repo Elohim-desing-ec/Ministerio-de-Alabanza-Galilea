@@ -51,7 +51,21 @@
 
   function register() {
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      navigator.serviceWorker.register('sw.js').catch(() => { /* sin modo sin conexión */ });
+      // Si ya había una versión instalada y llega una nueva, recargar una vez
+      // para que se vea al instante (sin esperar la copia guardada del navegador).
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloaded = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloaded) return;
+        reloaded = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
+        .then((reg) => {
+          // Buscar actualizaciones al volver a la app
+          document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+        })
+        .catch(() => { /* sin modo sin conexión */ });
     }
   }
 

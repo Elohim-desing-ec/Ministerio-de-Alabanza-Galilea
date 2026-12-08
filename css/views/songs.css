@@ -125,18 +125,20 @@ a.song-tr:hover { background: var(--surface-2); text-decoration: none; }
 
 /* ---- Eliminar canción ---- */
 .song-last { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.song-table:not(.is-build) .song-tr:has(.song-del) { grid-template-columns: minmax(0, 2.2fr) 70px 120px minmax(0, 1.4fr) 230px; }
 .song-del {
-  width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center;
-  color: var(--ink-3); opacity: .55;
-  transition: opacity 200ms var(--ease-ios), color 200ms var(--ease-ios), background 200ms var(--ease-ios), transform 300ms var(--ease-spring);
+  height: 34px; padding: 0 12px; flex-shrink: 0; border-radius: 10px; display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+  border: 1px solid var(--line-strong); background: rgb(255 255 255 / .03);
+  transition: color 200ms var(--ease-ios), background 200ms var(--ease-ios), border-color 200ms var(--ease-ios), transform 300ms var(--ease-spring);
 }
-.song-tr:hover .song-del { opacity: 1; }
-.song-del:hover { color: var(--bad); background: var(--bad-soft); }
-.song-del:active { transform: scale(.88); }
-@media (pointer: coarse) { .song-del { opacity: .8; } }
+.song-del:hover { color: var(--bad); background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 45%, transparent); }
+.song-del:active { transform: scale(.92); }
+@media (max-width: 640px) { .song-del { width: 36px; padding: 0; justify-content: center; } .song-del span { display: none; } }
 @media (max-width: 640px) {
   .song-table:not(.is-build) .song-tr:has(.song-del) { grid-template-areas: "name key" "meta del"; }
   .song-table:not(.is-build) .song-tr > .song-last:has(.song-del) { display: flex; grid-area: del; justify-self: end; font-size: 0; }
+  .song-table:not(.is-build) .song-tr:has(.song-del) { grid-template-columns: minmax(0, 1fr) auto; }
 }
 .btn--danger-ghost:hover:not(:disabled) { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: var(--bad-soft); }
 
