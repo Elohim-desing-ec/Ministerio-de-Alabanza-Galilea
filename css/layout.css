@@ -189,4 +189,8 @@ body.no-scroll { overflow: hidden; }
 .sync[data-state="syncing"] .sync-dot { background: var(--accent-text); animation: typing 1s infinite var(--ease); }
 .sync[data-state="offline"] .sync-dot { background: var(--warn); }
 .sync[data-state="error"] .sync-dot { background: var(--bad); }
+
+/* Logo Galilea (león) */
+.brand-mark, .topbar .brand-mark { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0; }
+.brand-mark .lion-logo { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 14px rgb(25 81 252 / .45)); }
 .login-card--wait { align-items: center; text-align: center; }

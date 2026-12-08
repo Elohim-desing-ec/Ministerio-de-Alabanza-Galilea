@@ -1,22 +1,28 @@
 /* =========================================================================
    SELAH · Tokens de diseño
-   Paleta: negro azulado, índigo y violeta, con un destello cian
-   (como la luz de un escenario sobre vidrio oscuro).
+   GALILEA · Paleta: azul marino profundo, azul eléctrico y destellos
+   cian/aqua (#03195B · #0B2CB1 · #1951FC · #3781FC · #16A6B6 · #73D9C2 · #CBE9FD).
    Dirección: minimalista y profesional; el color aparece solo donde importa.
    El tema oscuro es el principal. Para cambiar la identidad, edita SOLO este archivo.
    ========================================================================= */
 
 :root {
   /* ---- Marca ---- */
-  --brand-indigo: #5B5BF7;
-  --brand-violet: #8B5CF6;
+  --brand-indigo: #1951FC;
+  --brand-violet: #16A6B6;
   --brand-cyan: #5EE7F0;
   --brand-white: #FFFFFF;
+  --brand-navy: #03195B;
+  --brand-royal: #0B2CB1;
+  --brand-blue: #3781FC;
+  --brand-teal: #16A6B6;
+  --brand-aqua: #73D9C2;
+  --brand-ice: #CBE9FD;
   --solid: #111318;
   --solid-ink: #FFFFFF;
 
   /* ---- Color · tema claro ---- */
-  --bg: #F6F7FA;
+  --bg: #F4F7FD;
   --surface: #FFFFFF;
   --surface-2: #F0F2F6;
   --surface-3: #E4E7EE;
@@ -26,21 +32,21 @@
   --line: #E3E6ED;
   --line-strong: #CDD2DD;
 
-  --accent: #4F46E5;
-  --accent-hi: #6366F1;
-  --accent-hover: #4338CA;
+  --accent: #1951FC;
+  --accent-hi: #3781FC;
+  --accent-hover: #0B2CB1;
   --accent-ink: #FFFFFF;
-  --accent-soft: #EEF0FF;
-  --accent-text: #4338CA;
+  --accent-soft: #E8F0FF;
+  --accent-text: #0B2CB1;
   --accent-glow: rgb(79 70 229 / .28);
 
-  --chord: #4338CA;
+  --chord: #0B2CB1;
 
   --ok: #15803D;   --ok-soft: #DCFCE7;
   --warn: #A16207; --warn-soft: #FEF3C7;
   --bad: #DC2626;  --bad-soft: #FEE2E2;
 
-  --t-servicio: #4F46E5;
+  --t-servicio: #1951FC;
   --t-ensayo: #334155;
   --t-jovenes: #0891B2;
   --t-especial: #9333EA;
@@ -61,11 +67,11 @@
   --glass-border: #E3E6ED;
   --glass-shadow: 0 1px 2px rgb(15 20 40 / .04), 0 12px 32px -24px rgb(15 20 40 / .25);
   --glow-core: rgb(94 231 240 / .25);
-  --glow-wide: rgb(99 102 241 / .14);
-  --edge-1: rgb(99 102 241 / .3);
+  --glow-wide: rgb(55 129 252 / .14);
+  --edge-1: rgb(55 129 252 / .3);
   --edge-2: rgb(34 211 238 / .55);
-  --ambient-1: rgb(99 102 241 / .06);
-  --ambient-2: rgb(139 92 246 / .04);
+  --ambient-1: rgb(55 129 252 / .06);
+  --ambient-2: rgb(22 166 182 / .04);
   --grain: .025;
   --chrome: rgb(255 255 255 / .82);
   --orb-1: #FFFFFF;
@@ -81,7 +87,7 @@
   --stage-muted: #9AA0B2;
   --stage-chord: #7DD3FC;
   --stage-line: #1E222C;
-  --stage-accent: #5B5BF7;
+  --stage-accent: #1951FC;
 
   --shadow-1: 0 1px 2px rgb(15 20 40 / .05);
   --shadow-2: 0 12px 28px -12px rgb(15 20 40 / .2);
@@ -114,6 +120,9 @@
   /* ---- Movimiento ---- */
   --ease: cubic-bezier(.2, .7, .2, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+  /* Curvas tipo iPhone: deslizamiento suave y rebote de resorte */
+  --ease-ios: cubic-bezier(.32, .72, 0, 1);
+  --ease-spring: cubic-bezier(.34, 1.36, .64, 1);
   --dur-1: 120ms;
   --dur-2: 220ms;
   --dur-3: 380ms;
@@ -124,28 +133,28 @@
 /* ---- Tema oscuro (sistema) ---- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --solid: #161922;
-    --bg: #07080C;
-    --surface: #0E1016;
-    --surface-2: #151821;
-    --surface-3: #1D212C;
+    --solid: #0B1733;
+    --bg: #030A1C;
+    --surface: #07122B;
+    --surface-2: #0C1A3A;
+    --surface-3: #13244A;
     --ink: #F2F4F8;
-    --ink-2: #A1A7B8;
-    --ink-3: #6C7386;
+    --ink-2: #A3B4D1;
+    --ink-3: #6A7B9C;
     --line: rgb(255 255 255 / .07);
     --line-strong: rgb(255 255 255 / .13);
-    --accent: #5B5BF7;
-    --accent-hi: #7A72FF;
-    --accent-hover: #6B66FF;
+    --accent: #1951FC;
+    --accent-hi: #3781FC;
+    --accent-hover: #2F6BFF;
     --accent-ink: #FFFFFF;
-    --accent-soft: rgb(99 91 255 / .14);
-    --accent-text: #A9ACFF;
-    --accent-glow: rgb(99 91 255 / .5);
+    --accent-soft: rgb(25 81 252 / .14);
+    --accent-text: #8FC0FF;
+    --accent-glow: rgb(25 81 252 / .5);
     --chord: #7DD3FC;
     --ok: #4ADE80;   --ok-soft: rgb(74 222 128 / .12);
     --warn: #FBBF24; --warn-soft: rgb(251 191 36 / .12);
     --bad: #F87171;  --bad-soft: rgb(248 113 113 / .12);
-    --t-servicio: #8B8CFF;
+    --t-servicio: #6FA8FF;
     --t-ensayo: #E2E6EE;
     --t-jovenes: #5EE7F0;
     --t-especial: #C59BFF;
@@ -157,19 +166,19 @@
     --av-s: 28%;
     --av-l: 20%;
     --av-tl: 86%;
-    --glass-fill: rgb(16 18 25 / .6);
+    --glass-fill: rgb(7 16 38 / .6);
     --glass-top: rgb(255 255 255 / .04);
     --glass-bottom: rgb(255 255 255 / .008);
     --glass-border: rgb(255 255 255 / .075);
     --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .04), 0 24px 60px -34px rgb(0 0 0 / .9);
     --glow-core: rgb(94 231 240 / .42);
-    --glow-wide: rgb(76 70 255 / .42);
-    --edge-1: rgb(124 108 255 / .75);
+    --glow-wide: rgb(25 81 252 / .42);
+    --edge-1: rgb(55 129 252 / .75);
     --edge-2: rgb(94 231 240 / .9);
-    --ambient-1: rgb(76 70 255 / .12);
-    --ambient-2: rgb(139 92 246 / .06);
+    --ambient-1: rgb(25 81 252 / .12);
+    --ambient-2: rgb(22 166 182 / .06);
     --grain: .04;
-    --chrome: rgb(7 8 12 / .72);
+    --chrome: rgb(3 10 28 / .72);
     --orb-1: #262A35;
     --orb-2: #08090D;
     --orb-border: rgb(255 255 255 / .13);
@@ -185,28 +194,28 @@
 
 /* ---- Tema oscuro (por defecto o elegido) ---- */
 :root[data-theme="dark"] {
-  --solid: #161922;
-  --bg: #07080C;
-  --surface: #0E1016;
-  --surface-2: #151821;
-  --surface-3: #1D212C;
+  --solid: #0B1733;
+  --bg: #030A1C;
+  --surface: #07122B;
+  --surface-2: #0C1A3A;
+  --surface-3: #13244A;
   --ink: #F2F4F8;
-  --ink-2: #A1A7B8;
-  --ink-3: #6C7386;
+  --ink-2: #A3B4D1;
+  --ink-3: #6A7B9C;
   --line: rgb(255 255 255 / .07);
   --line-strong: rgb(255 255 255 / .13);
-  --accent: #5B5BF7;
-  --accent-hi: #7A72FF;
-  --accent-hover: #6B66FF;
+  --accent: #1951FC;
+  --accent-hi: #3781FC;
+  --accent-hover: #2F6BFF;
   --accent-ink: #FFFFFF;
-  --accent-soft: rgb(99 91 255 / .14);
-  --accent-text: #A9ACFF;
-  --accent-glow: rgb(99 91 255 / .5);
+  --accent-soft: rgb(25 81 252 / .14);
+  --accent-text: #8FC0FF;
+  --accent-glow: rgb(25 81 252 / .5);
   --chord: #7DD3FC;
   --ok: #4ADE80;   --ok-soft: rgb(74 222 128 / .12);
   --warn: #FBBF24; --warn-soft: rgb(251 191 36 / .12);
   --bad: #F87171;  --bad-soft: rgb(248 113 113 / .12);
-  --t-servicio: #8B8CFF;
+  --t-servicio: #6FA8FF;
   --t-ensayo: #E2E6EE;
   --t-jovenes: #5EE7F0;
   --t-especial: #C59BFF;
@@ -218,19 +227,19 @@
   --av-s: 28%;
   --av-l: 20%;
   --av-tl: 86%;
-  --glass-fill: rgb(16 18 25 / .6);
+  --glass-fill: rgb(7 16 38 / .6);
   --glass-top: rgb(255 255 255 / .04);
   --glass-bottom: rgb(255 255 255 / .008);
   --glass-border: rgb(255 255 255 / .075);
   --glass-shadow: inset 0 1px 0 rgb(255 255 255 / .04), 0 24px 60px -34px rgb(0 0 0 / .9);
   --glow-core: rgb(94 231 240 / .42);
-  --glow-wide: rgb(76 70 255 / .42);
-  --edge-1: rgb(124 108 255 / .75);
+  --glow-wide: rgb(25 81 252 / .42);
+  --edge-1: rgb(55 129 252 / .75);
   --edge-2: rgb(94 231 240 / .9);
-  --ambient-1: rgb(76 70 255 / .12);
-  --ambient-2: rgb(139 92 246 / .06);
+  --ambient-1: rgb(25 81 252 / .12);
+  --ambient-2: rgb(22 166 182 / .06);
   --grain: .04;
-  --chrome: rgb(7 8 12 / .72);
+  --chrome: rgb(3 10 28 / .72);
   --orb-1: #262A35;
   --orb-2: #08090D;
   --orb-border: rgb(255 255 255 / .13);

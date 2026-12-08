@@ -82,7 +82,7 @@
       <a class="tab" href="#${n.route}" data-route="${n.route}"><span class="tab-icon">${I(n.icon, 20)}${n.route === 'chat' && unread ? '<span class="tab-dot"></span>' : ''}${n.route === 'inicio' && pending ? '<span class="tab-dot tab-dot--warn"></span>' : ''}</span><span>${n.label}</span></a>`).join('') +
       `<button class="tab" type="button" data-route="mas" id="tab-more">${I('more', 20)}<span>Más</span></button>`;
 
-    U.$('#brand-sub').textContent = s.churchName;
+    U.$('#brand-sub').textContent = s.ministryName;
     const avisos = App.notify ? App.notify.count() : 0;
     U.$$('[data-bell-count]').forEach((b) => { b.hidden = !avisos; b.textContent = avisos > 9 ? '9+' : avisos; });
 

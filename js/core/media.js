@@ -14,8 +14,8 @@
     apple:      { label: 'Apple Music', color: '#FA4E6E' },
     drive:      { label: 'Google Drive', color: '#4C8BF5' },
     audio:      { label: 'Audio',       color: '#5EE7F0' },
-    video:      { label: 'Video',       color: '#8B8CFF' },
-    link:       { label: 'Link',        color: '#A1A7B8' }
+    video:      { label: 'Video',       color: '#6FA8FF' },
+    link:       { label: 'Link',        color: '#A3B4D1' }
   };
 
   const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|wav|flac|opus)(\?|#|$)/i;

@@ -138,7 +138,8 @@
     return `
       <section class="bento" aria-label="Resumen">
         <article class="bn bn--hero tilt">
-          <div class="bn-top"><span class="eyebrow">${U.fmtDate(U.today(), 'long')}</span><span class="bn-chip">${I('logo', 13)} ${esc(settings.churchName)}</span></div>
+          <div class="bn-hero-bg" aria-hidden="true">${App.intro.AURORA}${App.intro.SILK('bn')}<img class="bn-lion" src="assets/logo.png" alt=""></div>
+          <div class="bn-top"><span class="eyebrow">${U.fmtDate(U.today(), 'long')}</span><span class="bn-chip"><img src="assets/logo-azul.png" alt="" width="14" height="14"> ${esc(settings.churchName)}</span></div>
           <h1 class="bn-hello">${U.greeting()},<br>${esc(U.firstName(me.name))}</h1>
           <p class="bn-sub">${pending.length ? `Tienes <strong>${U.plural(pending.length, 'servicio', 'servicios')}</strong> por aceptar.` : next ? 'Todo listo para tu próximo servicio.' : 'No tienes servicios asignados por ahora.'}</p>
           ${next ? `
@@ -148,18 +149,19 @@
               ${ui.status(next.assignment.status)}
             </a>` : ''}
           <div class="bn-actions">
-            ${next && next.assignment.status === 'pending' ? `<button class="btn btn--white" data-act="confirm" data-ev="${esc(next.event.id)}" data-slot="${esc(next.assignment.slot)}">${I('check', 16)} Acepto</button>` : ''}
-            ${next ? `<a class="btn ${next.assignment.status === 'pending' ? 'btn--ghost' : 'btn--white'}" href="#evento-${esc(next.event.id)}">Ver servicio ${I('arrow-right', 15)}</a>` : ''}
-            ${leader ? `<button class="btn ${next ? 'btn--ghost' : 'btn--white'}" data-act="new-event">${I('plus', 16)} Nuevo evento</button>` : ''}
+            ${next && next.assignment.status === 'pending' ? `<button class="btn btn--primary" data-act="confirm" data-ev="${esc(next.event.id)}" data-slot="${esc(next.assignment.slot)}">${I('check', 16)} Acepto</button>` : ''}
+            ${next ? `<a class="btn ${next.assignment.status === 'pending' ? 'btn--ghost' : 'btn--primary'}" href="#evento-${esc(next.event.id)}">Ver servicio ${I('arrow-right', 15)}</a>` : ''}
+            ${leader ? `<button class="btn ${next ? 'btn--ghost' : 'btn--primary'}" data-act="new-event">${I('plus', 16)} Nuevo evento</button>` : ''}
             <button class="btn btn--ghost" data-act="ask">${I('sparkle', 16)} Asistente</button>
           </div>
         </article>
 
         <a class="bn tilt" ${nextAny ? `href="#evento-${esc(nextAny.id)}"` : 'href="#calendario"'}>
+          <span class="bn-ico">${I('users', 17)}</span>
           <span class="bn-cap">Equipo del próximo culto</span>
           <div class="bn-row">
             <span class="bn-ring">
-              <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bn-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EE7F0"/><stop offset="1" stop-color="#8B7BFF"/></linearGradient></defs>
+              <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bn-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EE7F0"/><stop offset="1" stop-color="#5C9BFF"/></linearGradient></defs>
                 <circle class="track" cx="50" cy="50" r="${R}" fill="none" stroke-width="9"/>
                 <circle class="bar" cx="50" cy="50" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${(len * (1 - pct / 100)).toFixed(1)}" style="--len:${len.toFixed(1)}"/></svg>
               <b>${pct}%</b>
@@ -177,6 +179,7 @@
         </a>
 
         <a class="bn tilt" href="#cronograma">
+          <span class="bn-ico">${I('calendar', 17)}</span>
           <span class="bn-cap">Este mes</span>
           <span class="bn-big">${mineMonth}<small>/${monthEvents.length}</small></span>
           <span class="bn-label">cultos en los que sirves</span>
@@ -184,6 +187,7 @@
         </a>
 
         <a class="bn tilt" href="#estudio">
+          <span class="bn-ico">${I('music', 17)}</span>
           <span class="bn-cap">Repertorio</span>
           <span class="bn-big">${M.songs().length}</span>
           <span class="bn-label">alabanzas con letra y acordes</span>

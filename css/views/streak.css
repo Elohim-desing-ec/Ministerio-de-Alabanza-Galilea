@@ -29,12 +29,12 @@
   border: 1px solid var(--glass-border);
   background:
     radial-gradient(60% 120% at 0% 0%, rgb(249 115 22 / .22), transparent 65%),
-    radial-gradient(50% 100% at 100% 100%, rgb(91 91 247 / .2), transparent 70%),
+    radial-gradient(50% 100% at 100% 100%, rgb(25 81 252 / .2), transparent 70%),
     linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--glass-fill);
   box-shadow: var(--glass-shadow);
 }
 .st-card--off { background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--glass-fill); }
-.st-card--blue { background: radial-gradient(60% 120% at 0% 0%, rgb(96 165 250 / .24), transparent 65%), radial-gradient(50% 100% at 100% 100%, rgb(91 91 247 / .22), transparent 70%), linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--glass-fill); }
+.st-card--blue { background: radial-gradient(60% 120% at 0% 0%, rgb(96 165 250 / .24), transparent 65%), radial-gradient(50% 100% at 100% 100%, rgb(25 81 252 / .22), transparent 70%), linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--glass-fill); }
 .st-card--legend { background: radial-gradient(60% 120% at 0% 0%, rgb(192 132 252 / .28), transparent 65%), radial-gradient(50% 100% at 100% 100%, rgb(94 231 240 / .18), transparent 70%), linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--glass-fill); }
 .st-main { display: flex; align-items: center; gap: var(--sp-5); }
 .st-flame { position: relative; width: 84px; height: 84px; flex-shrink: 0; display: grid; place-items: center; color: #F97316; }
@@ -51,7 +51,7 @@
 .st-progress { display: flex; flex-direction: column; gap: 6px; }
 .st-bar { height: 8px; border-radius: 8px; background: var(--nav-active); overflow: hidden; }
 .st-bar span { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #F59E0B, #F97316 50%, #EF4444); box-shadow: 0 0 14px rgb(249 115 22 / .6); transition: width 600ms var(--ease-out); }
-.st-card--blue .st-bar span { background: linear-gradient(90deg, #5EE7F0, #60A5FA, #6366F1); box-shadow: 0 0 14px rgb(96 165 250 / .6); }
+.st-card--blue .st-bar span { background: linear-gradient(90deg, #5EE7F0, #60A5FA, #3781FC); box-shadow: 0 0 14px rgb(96 165 250 / .6); }
 .st-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-sm); color: var(--ink-2); }
 .st-stats strong { color: var(--ink); }
 .st-badges { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -4,7 +4,7 @@
    valores por defecto. Agregar un instrumento nuevo = agregar una línea.
    ========================================================================= */
 App.config = {
-  appName: 'Selah',
+  appName: 'Galilea',
   appTagline: 'Planificación de alabanza',
   siteTitle: 'Alabanza Galilea',
   version: '0.3',

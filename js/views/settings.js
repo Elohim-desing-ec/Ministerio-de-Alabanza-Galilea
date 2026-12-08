@@ -11,7 +11,7 @@
     if (theme === 'light' || theme === 'dark') root.setAttribute('data-theme', theme);
     else root.removeAttribute('data-theme');
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#F6F7FA' : '#07080C');
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F4F7FD' : '#030A1C');
   }
   App.applyTheme = applyTheme;
 

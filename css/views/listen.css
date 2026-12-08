@@ -55,7 +55,7 @@
   border-radius: 24px;
   border: 1px solid var(--glass-border);
   background:
-    radial-gradient(70% 120% at 100% 0%, rgb(91 91 247 / .28), transparent 65%),
+    radial-gradient(70% 120% at 100% 0%, rgb(25 81 252 / .28), transparent 65%),
     radial-gradient(50% 90% at 0% 100%, rgb(94 231 240 / .16), transparent 70%),
     linear-gradient(180deg, var(--glass-top), var(--glass-bottom)), var(--glass-fill);
   box-shadow: var(--glass-shadow);
@@ -159,6 +159,6 @@ body.has-player .toast-root { bottom: 120px; }
 .tabbar .tab { background: none; border: 0; font-family: inherit; cursor: pointer; }
 .more-list .menu-item { padding: 14px 12px; gap: 14px; text-decoration: none; color: var(--ink); }
 
-.ls-studio { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; text-decoration: none; color: var(--ink); border: 1px solid var(--glass-border); background: radial-gradient(70% 140% at 0% 0%, rgb(91 91 247 / .25), transparent 65%), radial-gradient(60% 120% at 100% 100%, rgb(94 231 240 / .14), transparent 70%), var(--glass-fill); transition: transform 260ms var(--ease-out), border-color var(--dur-1); }
+.ls-studio { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 18px; text-decoration: none; color: var(--ink); border: 1px solid var(--glass-border); background: radial-gradient(70% 140% at 0% 0%, rgb(25 81 252 / .25), transparent 65%), radial-gradient(60% 120% at 100% 100%, rgb(94 231 240 / .14), transparent 70%), var(--glass-fill); transition: transform 260ms var(--ease-out), border-color var(--dur-1); }
 .ls-studio:hover { transform: translateY(-2px); border-color: var(--accent); text-decoration: none; }
-.ls-studio-icon { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; color: #fff; background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / .35), transparent 55%), linear-gradient(160deg, #7A72FF, #3B2FD6 60%, #1A1660); box-shadow: 0 10px 24px -10px var(--accent-glow); }
+.ls-studio-icon { width: 48px; height: 48px; flex-shrink: 0; display: grid; place-items: center; border-radius: 14px; color: #fff; background: radial-gradient(circle at 32% 20%, rgb(255 255 255 / .35), transparent 55%), linear-gradient(160deg, #3781FC, #0B2CB1 60%, #03195B); box-shadow: 0 10px 24px -10px var(--accent-glow); }

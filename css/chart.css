@@ -57,8 +57,8 @@
   color: #fff;
   border-radius: 6px;
   padding-left: .25em; padding-right: .35em;
-  background: linear-gradient(180deg, #7A72FF, #4F46E5);
-  box-shadow: 0 0 0 3px rgb(122 114 255 / .22), 0 6px 18px -6px var(--accent-glow);
+  background: linear-gradient(180deg, #3781FC, #1951FC);
+  box-shadow: 0 0 0 3px rgb(55 129 252 / .22), 0 6px 18px -6px var(--accent-glow);
   animation: chord-pop 360ms var(--ease-out);
 }
 .chart .cl.is-now-line { position: relative; }

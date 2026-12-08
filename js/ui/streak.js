@@ -243,7 +243,7 @@
     if (!anchor || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     const box = document.createElement('span');
     box.className = 'sparks';
-    box.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--a:${(i / 14) * 360}deg;--d:${40 + (i % 3) * 18}px;--c:${['#FBBF24', '#F97316', '#5EE7F0', '#8B8CFF'][i % 4]}"></i>`).join('');
+    box.innerHTML = Array.from({ length: 14 }, (_, i) => `<i style="--a:${(i / 14) * 360}deg;--d:${40 + (i % 3) * 18}px;--c:${['#FBBF24', '#F97316', '#5EE7F0', '#6FA8FF'][i % 4]}"></i>`).join('');
     anchor.appendChild(box);
     setTimeout(() => box.remove(), 1200);
   }

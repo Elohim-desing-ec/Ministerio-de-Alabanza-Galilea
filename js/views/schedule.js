@@ -12,7 +12,7 @@
 (function () {
   const U = App.utils, M = App.model, ui = App.ui, I = App.icon, esc = U.esc, A = App.actions;
   const DOW = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
-  const PRINT = { dominical: '#DC2626', ensenanza: '#1D4ED8', jovenes: '#C2410C', damas: '#DB2777', caballeros: '#0F766E', oracion: '#6D28D9', servicio: '#4338CA', ensayo: '#334155', especial: '#9333EA' };
+  const PRINT = { dominical: '#DC2626', ensenanza: '#1D4ED8', jovenes: '#C2410C', damas: '#DB2777', caballeros: '#0F766E', oracion: '#6D28D9', servicio: '#0B2CB1', ensayo: '#334155', especial: '#9333EA' };
 
   const role = (p) => App.config.scheduleRoles[p] || { label: M.posLabel(p), color: '#6B7280' };
 
@@ -272,7 +272,7 @@
 
     // Encabezado
     const g = ctx.createLinearGradient(0, 0, W, headH);
-    g.addColorStop(0, '#3B2FD6'); g.addColorStop(0.55, '#5B5BF7'); g.addColorStop(1, '#22B8C4');
+    g.addColorStop(0, '#0B2CB1'); g.addColorStop(0.55, '#1951FC'); g.addColorStop(1, '#16A6B6');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, headH);
     ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(0, 0, 260, headH);
     ctx.fillStyle = '#FFFFFF'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
