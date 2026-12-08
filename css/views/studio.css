@@ -119,3 +119,13 @@
   .sd-now-chord { font-size: 42px; min-width: 70px; }
   .sd-lyrics { max-height: none; }
 }
+
+/* ---- IA (como Moises) ---- */
+.sd-mode--ia { position: relative; border-color: rgb(55 129 252 / .45); }
+.sd-mode--ia .sd-mode-icon { color: #fff; background: linear-gradient(160deg, #3781FC, #0B2CB1); }
+.sd-mode--ia.is-on { box-shadow: 0 0 0 2px rgb(55 129 252 / .5), 0 14px 32px -18px rgb(25 81 252 / .9); }
+.sd-mode:disabled { opacity: .5; cursor: not-allowed; }
+.sd-item-icon--ia { color: #fff; background: linear-gradient(160deg, #3781FC, #0B2CB1); }
+.sd-item--team { border-color: rgb(55 129 252 / .3); }
+.sd-item-go { color: var(--ink-3); display: grid; place-items: center; }
+.sd-pill--ia { color: #CBE9FD; border-color: rgb(55 129 252 / .45); background: rgb(25 81 252 / .18); }

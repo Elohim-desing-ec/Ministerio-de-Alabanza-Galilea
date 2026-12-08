@@ -27,7 +27,7 @@
 
   function parseHash() {
     const h = decodeURIComponent((location.hash || '').replace(/^#/, ''));
-    const m = /^([a-z]+)(?:-([A-Za-z0-9]+))?$/.exec(h);
+    const m = /^([a-z]+)(?:-([A-Za-z0-9_]+))?$/.exec(h);
     if (!m || !App.views[m[1]]) return { name: 'inicio', param: null };
     return { name: m[1], param: m[2] || null };
   }

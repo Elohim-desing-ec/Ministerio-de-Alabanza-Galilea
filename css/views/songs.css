@@ -162,3 +162,4 @@ a.song-tr:hover { background: var(--surface-2); text-decoration: none; }
   25%  { opacity: 1; transform: scale(.99); box-shadow: 0 0 0 2px rgb(248 113 113 / .35); border-radius: 24px; }
   100% { opacity: 0; transform: scale(.94) translateY(24px); filter: saturate(.3); }
 }
+.song-stems { color: #5EC8F5; font-weight: 600; }

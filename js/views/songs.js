@@ -48,7 +48,7 @@
           const name = `<span class="strong truncate">${esc(s.title)}</span>`;
           return `
           <${tag} class="song-tr" role="row" ${bev ? '' : `href="#cancion-${esc(s.id)}"`}>
-            <span class="song-name" role="cell">${bev ? `<a href="#cancion-${esc(s.id)}">${name}</a>` : name}<span class="xsmall faint truncate">${esc(s.artist || '')}${s.status === 'pendiente' ? ' · <span class="warn-text">Pendiente de acordes</span>' : ''}</span></span>
+            <span class="song-name" role="cell">${bev ? `<a href="#cancion-${esc(s.id)}">${name}</a>` : name}<span class="xsmall faint truncate">${esc(s.artist || '')}${s.status === 'pendiente' ? ' · <span class="warn-text">Pendiente de acordes</span>' : ''}${s.stems && s.stems.files ? ' · <span class="song-stems">Pistas IA</span>' : ''}</span></span>
             <span role="cell">${ui.keyBadge(s.key)}</span>
             <span role="cell" class="mono small">${s.bpm || '—'} <span class="faint">· ${esc(M.tempoLabel(s.tempo))}</span></span>
             <span role="cell" class="song-tags">${(s.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</span>

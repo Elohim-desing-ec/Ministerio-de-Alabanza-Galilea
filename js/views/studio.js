@@ -15,7 +15,8 @@
   function upload(file) {
     const songs = M.songs().slice().sort((a, b) => a.title.localeCompare(b.title));
     const guess = songs.find((s) => U.normalize(file.name).includes(U.normalize(s.title)));
-    let mode = '4';
+    const AI = App.stemsAI;
+    let mode = AI.canSeparate() ? 'ia' : '4';
     const m = ui.modal({
       title: 'Nueva canción en el Estudio',
       size: 'lg',
@@ -25,10 +26,12 @@
           <select class="select" id="sd-song"><option value="">Ninguna por ahora</option>${songs.map((s) => `<option value="${esc(s.id)}" ${guess && guess.id === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('')}</select></div>
         <span class="field-label">Separación</span>
         <div class="sd-modes">
-          ${[['2', 'Voz e instrumental', '2 pistas', 'mic'], ['4', 'Voz, batería, bajo y otros', '4 pistas', 'drum'], ['none', 'Sin separar', 'Velocidad, tono y acordes', 'music']].map(([id, t, sub, ic]) => `
-            <button type="button" class="sd-mode ${id === mode ? 'is-on' : ''}" data-mode="${id}"><span class="sd-mode-icon">${I(ic, 20)}</span><span class="strong">${t}</span><span class="xsmall muted">${sub}</span></button>`).join('')}
+          ${[['ia', 'IA · calidad profesional', AI.canSeparate() ? 'Voz, batería, bajo y otros' : 'Solo desde una computadora', 'sparkle'], ['4', 'Rápida (sin IA)', '4 pistas aproximadas', 'drum'], ['2', 'Voz e instrumental (sin IA)', '2 pistas', 'mic'], ['none', 'Sin separar', 'Velocidad, tono y acordes', 'music']].map(([id, t, sub, ic]) => `
+            <button type="button" class="sd-mode ${id === mode ? 'is-on' : ''} ${id === 'ia' ? 'sd-mode--ia' : ''}" data-mode="${id}" ${id === 'ia' && !AI.canSeparate() ? 'disabled' : ''}><span class="sd-mode-icon">${I(ic, 20)}</span><span class="strong">${t}</span><span class="xsmall muted">${sub}</span></button>`).join('')}
         </div>
-        <p class="xsmall muted">La separación se hace en este celular, sin costo y sin subir el audio a ningún lado. Sirve para bajar o quitar voz, batería y bajo; no queda tan limpia como la de Moises, que usa inteligencia artificial en sus servidores.</p>`,
+        <p class="xsmall muted">${AI.canSeparate()
+          ? '<strong>IA:</strong> separa con el mismo tipo de modelo que usa Moises (Demucs), aquí en tu computadora y gratis. Tarda de 1 a 3 minutos con tarjeta de video; la primera vez descarga la IA (unos 170 MB). Si eliges la alabanza del repertorio y eres líder, las pistas se comparten con el equipo.'
+          : 'La separación con IA se hace desde una computadora. Aquí puedes usar la rápida (sin IA) o escuchar las <strong>pistas del equipo</strong> que comparta el líder.'}</p>`,
       actions: [
         { label: 'Cancelar', kind: 'ghost' },
         {
@@ -42,7 +45,7 @@
     });
     m.body.addEventListener('click', (e) => {
       const b = e.target.closest('[data-mode]');
-      if (!b) return;
+      if (!b || b.disabled) return;
       mode = b.dataset.mode;
       m.body.querySelectorAll('.sd-mode').forEach((x) => x.classList.toggle('is-on', x === b));
     });
@@ -51,6 +54,26 @@
   // ---------------------------------------------------------------------
   // Biblioteca
   // ---------------------------------------------------------------------
+  /** Canciones del repertorio con pistas separadas con IA y compartidas por el líder. */
+  function teamStems() {
+    const list = M.songs().filter((s) => s.stems && s.stems.files).sort((a, b) => (b.stems.at || 0) - (a.stems.at || 0));
+    if (!list.length) return '';
+    return `
+      <section class="section">
+        <div class="section-head"><h2 class="section-title">${I('sparkle', 16)} Pistas del equipo</h2><span class="xsmall faint">Separadas con IA · para todos</span></div>
+        <div class="sd-list">${list.map((s) => `
+          <article class="sd-item sd-item--team" data-open="sg_${esc(s.id)}">
+            <span class="sd-item-icon sd-item-icon--ia">${I('sliders', 20)}</span>
+            <div class="grow stack-sm">
+              <span class="strong truncate">${esc(s.title)}</span>
+              <span class="xsmall faint">Voz · batería · bajo · otros${s.stems.key ? ' · ' + esc(s.stems.key) : ''}${s.stems.an && s.stems.an.bpm ? ' · ' + Math.round(s.stems.an.bpm) + ' BPM' : ''}</span>
+            </div>
+            ${M.isLeader() ? `<button class="btn btn--plain btn--icon btn--sm" data-unshare="${esc(s.id)}" aria-label="Quitar las pistas de ${esc(s.title)}" title="Quitar pistas">${I('trash', 15)}</button>` : ''}
+            <span class="sd-item-go">${I('chevron-right', 16)}</span>
+          </article>`).join('')}</div>
+      </section>`;
+  }
+
   async function library(root) {
     root.innerHTML = `
       <div class="view view--studio">
@@ -58,7 +81,7 @@
           <div class="titles">
             <span class="eyebrow">Ensayo</span>
             <h1 class="view-title">Estudio</h1>
-            <p class="muted">Separa la voz, la batería y el bajo, cambia la velocidad y el tono, y ensaya con el metrónomo, los acordes y la letra. Gratis y en tu celular.</p>
+            <p class="muted">Separa con IA la voz, la batería, el bajo y los demás instrumentos, cambia la velocidad y el tono, y ensaya con el metrónomo, los acordes y la letra.</p>
           </div>
         </header>
         <label class="sd-drop" id="sd-drop">
@@ -67,6 +90,7 @@
           <span class="strong">Sube una alabanza</span>
           <span class="small muted">MP3, M4A o WAV · toca aquí o arrastra el archivo</span>
         </label>
+        ${teamStems()}
         <section class="section">
           <div class="section-head"><h2 class="section-title">Tus canciones en el Estudio</h2><span class="xsmall faint">Se guardan en este celular</span></div>
           <div class="sd-list" id="sd-list"><p class="small muted">Cargando…</p></div>
@@ -93,7 +117,19 @@
     drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
     drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
     drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-over'); const f = e.dataTransfer.files[0]; if (f) upload(f); });
-    el.addEventListener('click', async (e) => {
+    root.querySelector('.view--studio').addEventListener('click', async (e) => {
+      const un = e.target.closest('[data-unshare]');
+      if (un) {
+        e.stopPropagation();
+        const song = M.song(un.dataset.unshare);
+        const ok = await ui.confirm({ title: 'Quitar pistas del equipo', message: `Se borran las pistas separadas de "${song.title}" para todos. La canción sigue en el repertorio.`, confirmLabel: 'Quitar', danger: true });
+        if (!ok) return;
+        try { await App.stemsAI.removeShared(song.stems); } catch (err) { /* ya no estaban */ }
+        const copy = U.clone(song); delete copy.stems;
+        App.actions.saveSong(copy);
+        ui.toast('Pistas quitadas.');
+        return;
+      }
       const d = e.target.closest('[data-del]');
       if (d) {
         e.stopPropagation();
@@ -125,7 +161,7 @@
               <p class="strong">${esc(it ? it.name : 'Abriendo…')}</p>
               <p class="small muted" id="sd-phase">${esc(st.phase || 'Preparando…')}</p>
               <div class="sd-bar"><span id="sd-bar" style="width:${Math.round(st.progress * 100)}%"></span></div>
-              <p class="xsmall faint">La primera vez tarda un poco: escucha la canción, reconoce los acordes${st.mode !== 'none' ? ' y separa las pistas' : ''}. Después abre al instante.</p>`}
+              <p class="xsmall faint">${st.mode === 'ia' && it && !it.shared ? 'La IA está separando la canción en tu computadora. No cierres esta pestaña; después abre al instante.' : `La primera vez tarda un poco: escucha la canción, reconoce los acordes${st.mode !== 'none' ? ' y separa las pistas' : ''}. Después abre al instante.`}</p>`}
           </section>
         </div>`;
     }
@@ -144,7 +180,11 @@
             </div>
           </div>
           <div class="view-actions">
-            <button class="btn btn--ghost" data-sd="link">${I('link', 15)} ${song ? 'Cambiar alabanza' : 'Elegir la alabanza'}</button>
+            ${it.shared ? `<span class="sd-pill sd-pill--ia">${I('sparkle', 13)} Pistas del equipo</span>` : `<button class="btn btn--ghost" data-sd="link">${I('link', 15)} ${song ? 'Cambiar alabanza' : 'Elegir la alabanza'}</button>`}
+            ${st.mode === 'ia' && !it.shared && App.stemsAI.canShare() ? (st.sharing != null
+              ? `<button class="btn btn--primary" disabled>${I('arrow-up', 15)} Compartiendo… ${Math.round(st.sharing * 100)}%</button>`
+              : it.sharedAt ? `<button class="btn btn--ghost" data-sd="share">${I('check', 15)} Compartido · actualizar</button>`
+              : `<button class="btn btn--primary" data-sd="share">${I('sparkle', 15)} Compartir con el equipo</button>`) : ''}
           </div>
         </header>
 
@@ -167,7 +207,7 @@
             }).join('')}
             ${st.mono && st.mode !== 'none' ? '<p class="xsmall warn-text">Este audio es mono: la voz no se puede separar bien.</p>' : ''}
             <div class="sd-presets">
-              ${st.mode === '4' ? `<button class="chip" data-preset="sin-voz">Sin voz</button><button class="chip" data-preset="sin-bateria">Sin batería</button><button class="chip" data-preset="solo-bateria">Solo batería</button><button class="chip" data-preset="solo-voz">Solo voz</button>` : ''}
+              ${st.mode === '4' || st.mode === 'ia' ? `<button class="chip" data-preset="sin-voz">Sin voz</button><button class="chip" data-preset="sin-bateria">Sin batería</button><button class="chip" data-preset="solo-bateria">Solo batería</button><button class="chip" data-preset="solo-voz">Solo voz</button>${st.mode === 'ia' ? '<button class="chip" data-preset="sin-bajo">Sin bajo</button>' : ''}` : ''}
               ${st.mode === '2' ? `<button class="chip" data-preset="sin-voz">Sin voz</button><button class="chip" data-preset="solo-voz">Solo voz</button>` : ''}
               <button class="chip" data-preset="todo">Todo</button>
             </div>
@@ -290,6 +330,15 @@
     });
   }
 
+  async function doShare() {
+    try {
+      await S.share();
+      ui.toast('Pistas compartidas: el equipo ya las puede escuchar desde su celular.', { kind: 'ok', timeout: 5000 });
+    } catch (e) {
+      ui.toast(e.message || 'No se pudieron compartir las pistas.', { kind: 'warn', timeout: 7000 });
+    }
+  }
+
   function preset(p) {
     const st = S.state;
     Object.keys(st.tracks).forEach((k) => Object.assign(st.tracks[k], { mute: false, solo: false }));
@@ -298,12 +347,14 @@
     if (p === 'sin-bateria') set('bateria', { mute: true });
     if (p === 'solo-bateria') set('bateria', { solo: true });
     if (p === 'solo-voz') set('voz', { solo: true });
+    if (p === 'sin-bajo') set('bajo', { mute: true });
     S.setTrack(Object.keys(st.tracks)[0], {});
   }
 
   function player(root, id) {
     const render = () => {
       root.innerHTML = playerHTML();
+      if (S.state.status === 'ready' && S.state.autoShare) { S.state.autoShare = false; setTimeout(doShare, 300); }
       if (S.state.status === 'ready') {
         const pos = S.state.pos;
         paintChord(S.state.chords.findIndex((c) => pos >= c.t0 && pos < c.t1));
@@ -371,6 +422,7 @@
           case 'loop': S.setLoop({ on: !st.loop.on }); break;
           case 'noloop': S.setLoop({ a: null, b: null, on: false }); break;
           case 'link': linkSong(); break;
+          case 'share': doShare(); break;
         }
         return;
       }

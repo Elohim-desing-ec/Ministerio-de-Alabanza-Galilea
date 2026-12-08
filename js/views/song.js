@@ -225,6 +225,7 @@
               </div>
             </div>
             <div class="view-actions">
+              ${s.stems && s.stems.files ? `<a class="btn btn--primary" href="#estudio-sg_${esc(s.id)}">${I('sliders', 16)} Pistas</a>` : ''}
               ${M.canProject() ? `<button class="btn btn--ghost" data-act="project">${I('expand', 16)} Proyectar</button>` : ''}
               <button class="btn btn--ghost" data-act="stage">${I('stage', 16)} Escenario</button>
               ${seesChords ? `<button class="btn btn--ghost" data-act="practice">${I('metronome', 16)} Ensayar</button>` : ''}

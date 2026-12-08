@@ -37,6 +37,7 @@
     listeners.forEach((fn) => { try { fn(s); } catch (e) { /* nada */ } });
   }
   cloud.onStatus = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
+  cloud.client = () => getClient();
 
   function getClient() {
     if (!client) {

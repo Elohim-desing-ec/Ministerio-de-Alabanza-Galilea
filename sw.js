@@ -3,7 +3,7 @@
    Estrategia: primero la red (siempre lo más nuevo) y, si no hay conexión,
    lo guardado. Las tipografías y el lector de PDF se guardan al usarse.
    ========================================================================= */
-const CACHE = 'selah-galilea-v23';
+const CACHE = 'selah-galilea-v24';
 const SHELL = [
   "./",
   "assets/icon-180.png",
@@ -64,6 +64,7 @@ const SHELL = [
   "js/core/rotation.js",
   "js/core/store.js",
   "js/core/studio.js",
+  "js/core/stemsai.js",
   "js/core/utils.js",
   "js/core/ytsync.js",
   "js/data/seed.js",
@@ -95,6 +96,12 @@ const SHELL = [
   "js/views/songs.js",
   "js/views/team.js",
   "js/workers/stems.js",
+  "js/workers/demucs.js",
+  "js/workers/mp3.js",
+  "js/vendor/demucs/constants.js",
+  "js/vendor/demucs/fft.js",
+  "js/vendor/demucs/processor.js",
+  "js/vendor/lamejs/lame.min.js",
   "manifest.webmanifest"
 ];
 
@@ -106,7 +113,8 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Solo se borran versiones viejas de la app (no el modelo de IA, que pesa ~170 MB)
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k.startsWith('selah-galilea')).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

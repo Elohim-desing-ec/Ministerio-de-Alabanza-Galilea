@@ -44,7 +44,7 @@
 
   async function remove(id) {
     if (state.item && state.item.id === id) unload();
-    await Promise.all([del('items', id), del('files', id), del('stems', id + ':2'), del('stems', id + ':4')]);
+    await Promise.all([del('items', id), del('files', id), del('stems', id + ':2'), del('stems', id + ':4'), del('stems', id + ':ia')]);
   }
 
   const toI16 = (f) => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = Math.max(-32768, Math.min(32767, f[i] * 32767)); return o; };
@@ -56,6 +56,7 @@
   const MODES = {
     none: { label: 'Sin separar', tracks: [{ id: 'mix', label: 'Canción', icon: 'music' }] },
     2: { label: 'Voz e instrumental', tracks: [{ id: 'voz', label: 'Voz', icon: 'mic' }, { id: 'instrumental', label: 'Instrumental', icon: 'keys' }] },
+    ia: { label: 'IA · voz, batería, bajo y otros', tracks: [{ id: 'voz', label: 'Voz', icon: 'mic' }, { id: 'bateria', label: 'Batería', icon: 'drum' }, { id: 'bajo', label: 'Bajo', icon: 'bass' }, { id: 'otros', label: 'Otros (guitarra, piano, teclados…)', icon: 'guitar' }] },
     4: { label: 'Voz, batería, bajo y otros', tracks: [{ id: 'voz', label: 'Voz', icon: 'mic' }, { id: 'bateria', label: 'Batería', icon: 'drum' }, { id: 'bajo', label: 'Bajo', icon: 'bass' }, { id: 'otros', label: 'Otros (guitarra, piano…)', icon: 'guitar' }] }
   };
 
@@ -249,9 +250,100 @@
     return id;
   }
 
+  /** Pistas compartidas por el líder (id = 'sg_' + id de la canción). */
+  async function openShared(id) {
+    const songId = id.slice(3);
+    const song = App.model.song(songId);
+    const meta = song && song.stems;
+    if (!meta || !meta.files) { Object.assign(state, { status: 'error', error: 'Esta canción todavía no tiene pistas separadas.' }); emit({ type: 'state' }); return; }
+    const item = { id, name: song.title, mode: 'ia', songId, shared: true, an: meta.an || null, key: meta.key || '', chords: meta.chords || [], marks: meta.marks || [], shift: meta.shift || 0 };
+    Object.assign(state, { status: 'loading', item, mode: 'ia', error: '', pos: 0, rate: 1, semis: 0, loop: { a: null, b: null, on: false }, chords: item.chords, key: item.key, marks: item.marks, shift: item.shift });
+    state.tracks = {};
+    MODES.ia.tracks.forEach((t) => { state.tracks[t.id] = { vol: 1, mute: false, solo: false }; });
+    emit({ type: 'state' });
+    try {
+      const cacheKey = id + ':ia:' + (meta.at || 0);
+      let blobs = await get('stems', cacheKey);
+      if (!blobs) {
+        setPhase('Descargando las pistas…', 0.1);
+        blobs = await App.stemsAI.download(meta, (p) => setPhase('Descargando las pistas…', 0.1 + p * 0.6));
+        // Guardar en este celular (y borrar versiones anteriores)
+        const keys = (await db('stems', 'readonly', (st) => st.getAllKeys())) || [];
+        await Promise.all(keys.filter((k) => String(k).startsWith(id + ':ia:') && k !== cacheKey).map((k) => del('stems', k)));
+        await put('stems', cacheKey, blobs);
+      }
+      setPhase('Preparando el mezclador…', 0.8);
+      buffers = {};
+      for (const k of Object.keys(blobs)) buffers[k] = await App.stemsAI.decodeStem(blobs[k]);
+      state.duration = Math.max(...Object.values(buffers).map((b) => b.duration));
+      state.an = item.an || { bpm: song.bpm || 0, beats: [], downbeat: 0 };
+      state.plan = App.yt.planFor(song);
+      buildSections();
+      try { await ensureGraph(); } catch (e) { /* se arma al reproducir */ }
+      state.status = 'ready';
+      state.mono = false;
+    } catch (e) {
+      state.status = 'error';
+      state.error = e.message || 'No se pudieron abrir las pistas.';
+    }
+    emit({ type: 'state' });
+  }
+
+  /** Separa con IA (computadora) y guarda las pistas en MP3 en este dispositivo. */
+  async function separateAI(id, item, file, buf) {
+    const AI = App.stemsAI;
+    if (!AI.canSeparate()) throw new Error('La separación con IA se hace desde una computadora (Chrome o Edge). En el celular puedes escuchar las pistas que comparta el líder.');
+    setPhase('Preparando la IA…', 0.32);
+    const full = await AI.decode44(file);
+    const t0 = Date.now();
+    const res = await AI.separate(full, (phase, p, info) => {
+      if (phase === 'model') setPhase(info.cached ? 'Cargando la IA…' : `Descargando la IA (solo la primera vez) · ${info.mb || 0} de ${info.total || 172} MB`, 0.32 + p * 0.13);
+      else if (phase === 'load') setPhase('Encendiendo la IA…', 0.46);
+      else {
+        const el = (Date.now() - t0) / 1000, left = p > 0.04 ? Math.max(0, el / p - el) : 0;
+        setPhase(`Separando con IA${info.backend === 'wasm' ? ' (sin tarjeta de video: va más lento)' : ''}… ${Math.round(p * 100)}%${left ? ` · faltan ~${left > 90 ? Math.round(left / 60) + ' min' : Math.round(left) + ' s'}` : ''}`, 0.47 + p * 0.38);
+      }
+    });
+    // Acordes sobre bajo + otros (sin voz ni batería): mucho más precisos
+    if (item.an && item.an.beats && item.an.beats.length) {
+      setPhase('Reconociendo los acordes con las pistas…', 0.86);
+      try {
+        const chroma = await App.align.chromaPerBeat(AI.harmonicMono(res.stems), 44100, item.an.beats);
+        item.key = detectKey(chroma);
+        item.chords = detectChords(chroma, item.an.beats);
+      } catch (e) { /* se quedan los de la mezcla */ }
+    }
+    setPhase('Comprimiendo las pistas…', 0.88);
+    const blobs = await AI.encode(res.stems, 44100, (p) => setPhase(`Comprimiendo las pistas… ${Math.round(p * 100)}%`, 0.88 + p * 0.08));
+    item.ia = { at: Date.now(), backend: res.backend };
+    await put('stems', id + ':ia', blobs);
+    await put('items', id, item);
+    return blobs;
+  }
+
+  /** El líder comparte las pistas con el equipo (ligadas a la canción). */
+  async function share() {
+    const it = state.item;
+    if (!it || it.mode !== 'ia' || it.shared) return;
+    if (!it.songId) throw new Error('Primero elige a qué alabanza del repertorio corresponde.');
+    const blobs = await get('stems', it.id + ':ia');
+    if (!blobs) throw new Error('No encontramos las pistas en esta computadora.');
+    state.sharing = 0; emit({ type: 'settings' });
+    try {
+      const files = await App.stemsAI.upload(it.songId, blobs, (p) => { state.sharing = p; emit({ type: 'settings' }); });
+      const song = App.model.song(it.songId);
+      const an = state.an ? { bpm: state.an.bpm, beats: state.an.beats.map((x) => Math.round(x * 1000) / 1000), downbeat: state.an.downbeat } : null;
+      App.actions.saveSong(Object.assign(App.utils.clone(song), { stems: { files, at: Date.now(), by: App.model.me().id, key: state.key, an, chords: state.chords, marks: state.marks, shift: state.shift, name: it.name } }));
+      await update({ sharedAt: Date.now() });
+    } finally {
+      state.sharing = null; emit({ type: 'settings' });
+    }
+  }
+
   async function open(id) {
     if (state.item && state.item.id === id && state.status === 'ready') return;
     unload();
+    if (String(id).startsWith('sg_')) return openShared(id);
     const item = await get('items', id);
     if (!item) { Object.assign(state, { status: 'error', error: 'No encontramos esta canción en el Estudio de este celular.' }); emit({ type: 'state' }); return; }
     Object.assign(state, { status: 'loading', item, mode: item.mode || 'none', error: '', pos: 0, rate: 1, semis: 0, loop: { a: null, b: null, on: false }, chords: item.chords || [], key: item.key || '', marks: item.marks || [], shift: item.shift || 0 });
@@ -289,8 +381,20 @@
       }
       Object.assign(state, { chords: item.chords, key: item.key, marks: item.marks || [], shift: item.shift || 0 });
       buildSections();
-      // Pistas
-      if (state.mode !== 'none') {
+      // Pistas con IA
+      if (state.mode === 'ia') {
+        let blobs = await get('stems', id + ':ia');
+        if (!blobs) {
+          blobs = await separateAI(id, item, file, buf);
+          Object.assign(state, { chords: item.chords, key: item.key });
+        }
+        setPhase('Preparando el mezclador…', 0.97);
+        for (const k of Object.keys(blobs)) buffers[k] = await App.stemsAI.decodeStem(blobs[k]);
+        // Compartir solo si es el líder y la canción está en el repertorio
+        if (item.songId && App.stemsAI.canShare() && !item.sharedAt) state.autoShare = true;
+      }
+      // Pistas (sin IA)
+      if (state.mode !== 'none' && state.mode !== 'ia') {
         const key = id + ':' + state.mode;
         let st = await get('stems', key);
         if (!st) {
@@ -340,6 +444,7 @@
   /** Ganancia de cada fuente: "otros" = original − pistas separadas. */
   function sourceGains() {
     if (state.mode === '2') { const gi = eff('instrumental'); return { orig: gi, voz: eff('voz') - gi }; }
+    if (state.mode === 'ia') return { orig: 0, voz: eff('voz'), bateria: eff('bateria'), bajo: eff('bajo'), otros: eff('otros') };
     if (state.mode === '4') { const go = eff('otros'); return { orig: go, voz: eff('voz') - go, bateria: eff('bateria') - go, bajo: eff('bajo') - go }; }
     return { orig: eff('mix') };
   }
@@ -436,6 +541,7 @@
     graph.gains = {};
     const g = sourceGains();
     Object.entries(buffers).forEach(([k, buf]) => {
+      if (state.mode === 'ia' && k === 'orig') return; // en IA suenan las 4 pistas, no el original
       const src = ctx.createBufferSource();
       src.buffer = buf;
       src.playbackRate.value = state.rate;
@@ -548,7 +654,7 @@
   }
 
   App.studio = {
-    MODES, state, list, create, open, remove, unload, linkSong,
+    MODES, state, list, create, open, remove, unload, linkSong, share,
     play, pause, toggle() { if (state.playing) pause(); else play(); }, seek, position,
     setRate, setSemis, setTrack, setMetro, setCountIn, setLoop, loopSection,
     on(fn) { listeners.add(fn); return () => listeners.delete(fn); }

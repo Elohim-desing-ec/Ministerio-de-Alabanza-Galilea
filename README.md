@@ -16,6 +16,15 @@ Está hecha con HTML, CSS y JavaScript puros. No hay que instalar ni compilar na
 
 Los chats de cada culto aparecen solos y se borran cuando el culto ya pasó.
 
+
+## Estudio con IA (como Moises)
+
+- **Separación con IA** (Demucs de Meta, código abierto): voz, batería, bajo y otros. Corre gratis **en el navegador de una computadora** (Chrome o Edge, con la tarjeta de video vía WebGPU). La primera vez descarga el modelo (~170 MB) y queda guardado.
+- **Compartir con el equipo:** si el líder elige la alabanza del repertorio, las pistas (MP3) se suben a Supabase Storage, carpeta privada `galilea-pistas` (solo miembros escuchan; solo líderes suben o borran). En el celular aparecen en **Estudio → Pistas del equipo** y en el botón **Pistas** de cada canción.
+- **Análisis:** BPM, tono y acordes (los acordes se reconocen sobre bajo + otros, sin voz ni batería).
+- Mezclador con volumen, silenciar y solo por pista, velocidad y tono sin cambiar el otro, metrónomo, conteo y repetición A-B.
+- Librerías incluidas en `js/vendor/`: demucs-web (MIT) y lamejs (LGPL-3.0, sin modificar).
+
 ## Cómo abrirla
 
 - **En la web:** https://elohim-desing-ec.github.io/Ministerio-de-Alabanza-Galilea/
