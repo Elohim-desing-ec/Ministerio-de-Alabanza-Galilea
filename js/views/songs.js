@@ -52,7 +52,7 @@
             <span role="cell">${ui.keyBadge(s.key)}</span>
             <span role="cell" class="mono small">${s.bpm || '—'} <span class="faint">· ${esc(M.tempoLabel(s.tempo))}</span></span>
             <span role="cell" class="song-tags">${(s.tags || []).slice(0, 3).map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</span>
-            <span role="cell" class="small muted">${last ? U.relDay(last) : 'Nunca'}</span>
+            <span role="cell" class="small muted song-last">${last ? U.relDay(last) : 'Nunca'}${M.isLeader() && !bev ? `<button class="song-del" data-del="${esc(s.id)}" aria-label="Eliminar ${esc(s.title)}" title="Eliminar">${I('trash', 15)}</button>` : ''}</span>
             ${bev ? `<span role="cell" class="song-build-cell">${inSet.has(s.id)
               ? `<button class="btn btn--ghost btn--sm" data-unadd="${esc(s.id)}">${I('check', 14)} En el listado</button>`
               : `<button class="btn btn--soft btn--sm" data-add="${esc(s.id)}">${I('plus', 14)} Agregar</button>`}</span>` : ''}
@@ -139,6 +139,12 @@
           const ev = buildEvent();
           const i = ev ? ev.setlist.findIndex((it) => it.songId === un.dataset.unadd) : -1;
           if (i >= 0) App.actions.removeSong(ev.id, i);
+          return;
+        }
+        const del = e.target.closest('[data-del]');
+        if (del) {
+          e.preventDefault(); e.stopPropagation();
+          App.songDelete(M.song(del.dataset.del), del.closest('.song-tr'));
           return;
         }
         if (e.target.closest('[data-act="pending"]')) { vs.pending = !vs.pending; App.app.refresh(); return; }

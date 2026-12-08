@@ -156,6 +156,33 @@
   // ---------------------------------------------------------------------
   // Vista
   // ---------------------------------------------------------------------
+  /**
+   * Eliminar una canción (solo el líder), con efecto y opción de deshacer.
+   * el: el elemento que se anima (la fila de la lista o la pantalla de la canción).
+   */
+  App.songDelete = async function songDelete(song, el, { after } = {}) {
+    if (!song || !M.isLeader()) return;
+    const uses = M.upcoming({ days: 365 }).filter((e) => e.setlist.some((it) => it.songId === song.id)).length;
+    const ok = await ui.confirm({
+      title: 'Eliminar canción',
+      message: `¿Eliminar "${song.title}" del repertorio?${uses ? ` También se quitará del listado de ${U.plural(uses, 'culto próximo', 'cultos próximos')}.` : ''} Podrás deshacerlo justo después.`,
+      confirmLabel: 'Eliminar', danger: true
+    });
+    if (!ok) return;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el && !reduce) {
+      el.style.setProperty('--h', `${el.offsetHeight}px`);
+      el.classList.add('is-deleting');
+      await new Promise((r) => setTimeout(r, 620));
+    }
+    const snap = App.actions.removeSongWithUndo(song.id);
+    if (after) after();
+    ui.toast(`"${song.title}" eliminada.`, {
+      kind: 'info', timeout: 7000,
+      action: { label: 'Deshacer', onClick: () => { App.actions.restoreSong(snap); ui.toast('Canción recuperada.'); } }
+    });
+  };
+
   App.views.cancion = {
     title: 'Canción',
     onLeave: () => { stopScroll(); stopKaraoke(); },
@@ -202,6 +229,7 @@
               <button class="btn btn--ghost" data-act="stage">${I('stage', 16)} Escenario</button>
               ${seesChords ? `<button class="btn btn--ghost" data-act="practice">${I('metronome', 16)} Ensayar</button>` : ''}
               ${upcoming.length ? `<button class="btn btn--ghost" data-act="add-to-event">${I('plus', 16)} Al listado</button>` : ''}
+              ${leader ? `<button class="btn btn--ghost btn--danger-ghost" data-act="delete">${I('trash', 16)} Eliminar</button>` : ''}
               ${leader && pending ? `<button class="btn btn--primary" data-act="edit">${I('guitar', 16)} Poner acordes</button>`
                 : M.canEditSong(s) ? `<button class="btn btn--primary" data-act="edit">${I('edit', 16)} ${leader ? 'Editar' : 'Corregir letra'}</button>` : ''}
             </div>
@@ -316,6 +344,7 @@
           case 'stage': stopScroll(); App.stage.openSong(s.id, target, { chords: seesChords }); break;
           case 'edit': if (M.canEditSong(s)) { if (leader) App.forms.song(s); else App.forms.songSubmit(s); } break;
           case 'add-to-event': addToEvent(s, target, upcoming); break;
+          case 'delete': stopScroll(); App.songDelete(s, root.querySelector('.view--song'), { after: () => App.router.go('canciones') }); break;
         }
       });
 

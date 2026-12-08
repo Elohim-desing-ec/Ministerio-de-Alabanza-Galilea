@@ -122,3 +122,41 @@ a.song-tr:hover { background: var(--surface-2); text-decoration: none; }
   color: var(--warn); background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
 }
 @media (max-width: 640px) { .song-pending { display: flex; width: max-content; margin: 8px 0 0; } }
+
+/* ---- Eliminar canción ---- */
+.song-last { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.song-del {
+  width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center;
+  color: var(--ink-3); opacity: .55;
+  transition: opacity 200ms var(--ease-ios), color 200ms var(--ease-ios), background 200ms var(--ease-ios), transform 300ms var(--ease-spring);
+}
+.song-tr:hover .song-del { opacity: 1; }
+.song-del:hover { color: var(--bad); background: var(--bad-soft); }
+.song-del:active { transform: scale(.88); }
+@media (pointer: coarse) { .song-del { opacity: .8; } }
+@media (max-width: 640px) {
+  .song-table:not(.is-build) .song-tr:has(.song-del) { grid-template-areas: "name key" "meta del"; }
+  .song-table:not(.is-build) .song-tr > .song-last:has(.song-del) { display: flex; grid-area: del; justify-self: end; font-size: 0; }
+}
+.btn--danger-ghost:hover:not(:disabled) { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, transparent); background: var(--bad-soft); }
+
+/* Efecto: se tiñe de rojo, se desliza y se cierra el espacio */
+.song-table .song-tr.is-deleting {
+  overflow: hidden; pointer-events: none;
+  animation: song-del-row 620ms var(--ease-ios) forwards;
+}
+@keyframes song-del-row {
+  0%   { background: transparent; max-height: var(--h, 80px); }
+  22%  { background: rgb(248 113 113 / .18); box-shadow: inset 3px 0 0 var(--bad); transform: scale(.995); }
+  60%  { opacity: 0; transform: translateX(48px) scale(.97); background: rgb(248 113 113 / .12); max-height: var(--h, 80px); }
+  100% { opacity: 0; transform: translateX(48px) scale(.97); max-height: 0; padding-block: 0; border-bottom-width: 0; }
+}
+.view--song.is-deleting {
+  pointer-events: none; transform-origin: 50% 20%;
+  animation: song-del-page 620ms var(--ease-ios) forwards;
+}
+@keyframes song-del-page {
+  0%   { opacity: 1; }
+  25%  { opacity: 1; transform: scale(.99); box-shadow: 0 0 0 2px rgb(248 113 113 / .35); border-radius: 24px; }
+  100% { opacity: 0; transform: scale(.94) translateY(24px); filter: saturate(.3); }
+}

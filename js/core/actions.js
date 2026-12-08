@@ -157,6 +157,29 @@
     s.events.forEach((e) => { e.setlist = e.setlist.filter((it) => it.songId !== id); });
   });
 
+  /** Elimina una canción y devuelve lo necesario para deshacerlo. */
+  A.removeSongWithUndo = (id) => {
+    const s = store.state;
+    const song = s.songs.find((x) => x.id === id);
+    if (!song) return null;
+    const snapshot = { song: U.clone(song), places: [] };
+    s.events.forEach((e) => e.setlist.forEach((it, index) => { if (it.songId === id) snapshot.places.push({ eventId: e.id, index, item: U.clone(it) }); }));
+    A.deleteSong(id);
+    return snapshot;
+  };
+
+  /** Deshace la eliminación: vuelve la canción y su lugar en los listados. */
+  A.restoreSong = (snapshot) => {
+    if (!snapshot) return;
+    store.update((s) => {
+      if (!s.songs.some((x) => x.id === snapshot.song.id)) s.songs.push(snapshot.song);
+      snapshot.places.forEach(({ eventId, index, item }) => {
+        const e = s.events.find((x) => x.id === eventId);
+        if (e && !e.setlist.some((it) => it.songId === item.songId)) e.setlist.splice(Math.min(index, e.setlist.length), 0, item);
+      });
+    });
+  };
+
   // ---- Personas ----
   A.saveMember = (m) => {
     if (!m.id) m.id = U.uid('m');
