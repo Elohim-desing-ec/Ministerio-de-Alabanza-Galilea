@@ -22,25 +22,14 @@
     return `<i style="--x:${x}px;--y:${y}%;--s:${s}px;--d:${d.toFixed(2)}s"></i>`;
   }).join('');
 
-  // Cortinas de aurora (columnas de luz desenfocadas)
-  const CURTAINS = [
-    [4, 42, '#0B2CB1', 0], [20, 34, '#1951FC', .2], [36, 40, '#03195B', .1], [50, 30, '#3781FC', .35],
-    [64, 38, '#0B2CB1', .15], [80, 32, '#1951FC', .3], [96, 40, '#16A6B6', .45]
-  ].map(([l, w, c, d], i) => `<span class="ig-curtain" style="--l:${l}%;--w:${w}vw;--c:${c};--d:${d}s;--r:${(i % 2 ? 1 : -1) * (4 + i)}deg"></span>`).join('');
 
   // Ondas de seda (también las usa la pantalla de entrada)
-  const SILK = (id) => `
-    <svg class="ig-silk" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="${id}-silk-a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B2CB1"/><stop offset=".5" stop-color="#16A6B6"/><stop offset="1" stop-color="#1951FC"/></linearGradient>
-        <linearGradient id="${id}-silk-b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16A6B6"/><stop offset="1" stop-color="#03195B"/></linearGradient>
-      </defs>
-      <path class="ig-wave ig-wave--1" d="M-200 640 C 200 420, 520 820, 860 600 S 1400 360, 1800 560" stroke="url(#${id}-silk-a)"/>
-      <path class="ig-wave ig-wave--2" d="M-200 420 C 260 260, 620 560, 980 380 S 1500 200, 1800 330" stroke="url(#${id}-silk-b)"/>
-    </svg>`;
+  // (son imágenes ya desenfocadas: el celular no tiene que calcular desenfoques,
+  //  que es lo que hacía parpadear los fondos)
+  const SILK = () => `<img class="ig-silk" src="assets/silk.webp" alt="" aria-hidden="true" decoding="async">`;
 
   // Aurora completa (también la usa la pantalla de entrada)
-  const AURORA = `<div class="ig-aurora">${CURTAINS}<span class="ig-floor"></span></div>`;
+  const AURORA = `<div class="ig-aurora"><img class="ig-aurora-img" src="assets/aurora.webp" alt="" decoding="async"></div>`;
 
   App.intro = {
     MARK, SILK, AURORA,
@@ -71,12 +60,12 @@
           </div>
         </div>`;
       document.body.appendChild(el);
-      const covered = new Promise((r) => setTimeout(r, reduce ? 50 : 450));
+      const covered = new Promise((r) => setTimeout(r, reduce ? 50 : 600));
       const done = new Promise((r) => {
         setTimeout(() => {
           el.classList.add('is-leaving');
-          setTimeout(() => { el.remove(); r(); }, reduce ? 160 : 800);
-        }, reduce ? 900 : 3500);
+          setTimeout(() => { el.remove(); r(); }, reduce ? 160 : 1000);
+        }, reduce ? 900 : 4600);
       });
       el.addEventListener('click', () => el.classList.add('is-leaving'));
       return { covered, done };
@@ -120,7 +109,7 @@
 
       let resolveReady;
       const ready = new Promise((r) => { resolveReady = r; });
-      const minTime = reduce ? 600 : 4300;
+      const minTime = reduce ? 600 : 5600;
       const t = setTimeout(() => resolveReady(), minTime);
       const waitTimer = setTimeout(() => el.classList.add('is-waiting'), minTime + 350);
       const skip = () => { clearTimeout(t); el.classList.add('is-skipped'); resolveReady(); };
@@ -134,7 +123,7 @@
           clearTimeout(waitTimer);
           document.removeEventListener('keydown', onKey);
           el.classList.add('is-leaving');
-          return new Promise((r) => setTimeout(() => { el.remove(); r(); }, reduce ? 160 : 800));
+          return new Promise((r) => setTimeout(() => { el.remove(); r(); }, reduce ? 160 : 1000));
         }
       };
     }

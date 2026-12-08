@@ -26,6 +26,7 @@ body.is-locked .app { display: none; }
 .login-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
 .login-bg .ig-aurora { opacity: .9; }
 .login-bg .ig-silk { position: absolute; left: -10%; right: -10%; bottom: -30%; top: auto; width: 120%; height: 80%; opacity: .55; }
+@media (orientation: portrait) { .login-bg .ig-silk { left: -70%; right: auto; width: 240%; height: 60%; bottom: -18%; } }
 .login-dots {
   position: absolute; inset: 0;
   background-image: radial-gradient(rgb(143 192 255 / .14) 1px, transparent 1.4px);

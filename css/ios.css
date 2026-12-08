@@ -98,9 +98,9 @@ body::after { display: none; }
 }
 .bn-hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; transform: translateZ(0); }
 .bn-hero-bg .ig-aurora { inset: -20% -10% 0; opacity: .85; }
-.bn-hero-bg .ig-curtain { mix-blend-mode: normal; filter: blur(50px); }
 .bn-hero-bg .ig-floor { display: none; }
-.bn-hero-bg .ig-silk { left: -20%; right: -20%; top: auto; bottom: -35%; width: 140%; height: 85%; opacity: .5; filter: blur(28px); }
+.bn-hero-bg .ig-silk { left: -20%; right: -20%; top: auto; bottom: -35%; width: 140%; height: 85%; opacity: .55; }
+.bn-hero-bg .ig-silk, .bn-hero-bg .ig-aurora-img { animation: none; will-change: auto; }
 .bn-hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(2 7 26 / .75), rgb(2 7 26 / .25) 60%, transparent); }
 .bn-lion {
   position: absolute; right: -6%; top: 50%; width: min(58%, 330px); aspect-ratio: 1; transform: translateY(-50%);
@@ -173,4 +173,25 @@ body::after { display: none; }
   .bn .flame-svg { width: 34px; height: 34px; }
   .bn--hero { padding: 18px; }
   .bn--hero .bn-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ---- Anti-parpadeo (3): sin desenfoques calculados en vivo en los fondos ----
+   Los degradados ya son suaves; el desenfoque extra solo cargaba al celular. */
+.aurora span { filter: none !important; }
+body { background-attachment: scroll; }
+
+/* En celulares y tabletas (pantalla táctil) las tarjetas no usan vidrio en vivo:
+   el fondo de atrás es casi liso, así que se ven igual, y al hacer scroll no
+   hay parpadeos ni tirones. Las barras de arriba y abajo sí conservan el vidrio. */
+@media (pointer: coarse) {
+  .card, .panel, .cal, .sheet, .chart-toolbar, .team-summary, .wk-day, .svc-card, .onboard, .bn, .ls-song, .ls-next, .sd-item, .cr, .st-card, .li-banner, .toast {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  :root:not([data-theme="light"]) :is(.card, .panel, .cal, .sheet, .team-summary, .wk-day, .svc-card, .onboard, .bn:not(.bn--hero), .ls-song, .ls-next, .sd-item, .cr, .st-card, .li-banner) {
+    background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / .015)), #07122B;
+  }
+  .modal { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .overlay .scrim { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  /* Nada dentro del contenido usa vidrio en vivo en pantallas táctiles */
+  #view *, #view *::before, #view *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }

@@ -264,8 +264,10 @@
     refreshing = (async () => {
       try {
         await cloud.push();
+        const before = JSON.stringify(App.store.state);
         await cloud.pull();
-        App.store.update(() => {}, { remote: true });
+        // Solo redibujar si de verdad llegó algo nuevo
+        if (JSON.stringify(App.store.state) !== before) App.store.update(() => {}, { remote: true });
       } catch (e) {
         setStatus(navigator.onLine ? 'error' : 'offline', e && e.message);
       } finally {

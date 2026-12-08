@@ -39,14 +39,27 @@
     current = next;
     const view = App.views[current.name];
     const y = window.scrollY;
+    // Si se está escribiendo en la pantalla, guardar el texto y el cursor
+    const act = !changed && document.activeElement && main.contains(document.activeElement) ? document.activeElement : null;
+    const keep = act && /^(INPUT|TEXTAREA|SELECT)$/.test(act.tagName) && (act.id || act.name)
+      ? { id: act.id, name: act.name, value: act.value, a: act.selectionStart, b: act.selectionEnd } : null;
     const root = document.createElement('div');
-    if (changed) root.className = 'view-enter';
+    root.className = changed ? 'view-enter' : 'view-refresh';
     main.replaceChildren(root);
     try {
       view.render(root, current.param, { entering: changed });
     } catch (err) {
       console.error(err);
       root.innerHTML = `<div class="view">${ui.empty({ icon: 'alert', title: 'Algo salió mal en esta pantalla', text: err.message, action: '<a class="btn btn--primary" href="#inicio">Volver al inicio</a>' })}</div>`;
+    }
+    if (!changed) settle(root);
+    if (keep) {
+      const el = keep.id ? root.querySelector('#' + CSS.escape(keep.id)) : root.querySelector(`[name="${CSS.escape(keep.name)}"]`);
+      if (el) {
+        if (el.value !== keep.value) el.value = keep.value;
+        el.focus({ preventScroll: true });
+        try { if (keep.a != null) el.setSelectionRange(keep.a, keep.b); } catch (e) { /* nada */ }
+      }
     }
     if (changed) {
       window.scrollTo(0, 0);
@@ -55,6 +68,23 @@
       window.scrollTo(0, y);
     }
     markNav();
+  }
+
+  /** Pone HTML solo si cambió: así no se repiten animaciones ni parpadea. */
+  function setHTML(el, html) {
+    if (!el || el._html === html) return;
+    el.innerHTML = html;
+    el._html = html;
+  }
+
+  /** Da por terminadas al instante las animaciones de entrada (las de una sola vez).
+      Las continuas (llama, ondas, ecualizador) siguen normales. */
+  function settle(el) {
+    if (!el || !el.getAnimations) return;
+    for (const a of el.getAnimations({ subtree: true })) {
+      const t = a.effect && a.effect.getComputedTiming ? a.effect.getComputedTiming() : null;
+      if (t && t.iterations !== Infinity) { try { a.finish(); } catch (e) { /* nada */ } }
+    }
   }
 
   function markNav() {
@@ -75,20 +105,20 @@
     const badge = (n) => (n.route === 'inicio' && pending ? `<span class="nav-count" title="Confirmaciones pendientes">${pending}</span>`
       : n.route === 'chat' && unread ? `<span class="nav-count nav-count--chat" title="Mensajes sin leer">${unread > 99 ? '99+' : unread}</span>` : '');
 
-    U.$('#nav').innerHTML = NAV.map((n) => `
-      <a class="nav-item" href="#${n.route}" data-route="${n.route}">${I(n.icon, 18)}<span>${n.label}</span>${badge(n)}</a>`).join('');
+    setHTML(U.$('#nav'), NAV.map((n) => `
+      <a class="nav-item" href="#${n.route}" data-route="${n.route}">${I(n.icon, 18)}<span>${n.label}</span>${badge(n)}</a>`).join(''));
 
-    U.$('#tabbar').innerHTML = NAV.filter((n) => !n.more).map((n) => `
+    setHTML(U.$('#tabbar'), NAV.filter((n) => !n.more).map((n) => `
       <a class="tab" href="#${n.route}" data-route="${n.route}"><span class="tab-icon">${I(n.icon, 20)}${n.route === 'chat' && unread ? '<span class="tab-dot"></span>' : ''}${n.route === 'inicio' && pending ? '<span class="tab-dot tab-dot--warn"></span>' : ''}</span><span>${n.label}</span></a>`).join('') +
-      `<button class="tab" type="button" data-route="mas" id="tab-more">${I('more', 20)}<span>Más</span></button>`;
+      `<button class="tab" type="button" data-route="mas" id="tab-more">${I('more', 20)}<span>Más</span></button>`);
 
     U.$('#brand-sub').textContent = s.ministryName;
     const avisos = App.notify ? App.notify.count() : 0;
     U.$$('[data-bell-count]').forEach((b) => { b.hidden = !avisos; b.textContent = avisos > 9 ? '9+' : avisos; });
 
     const chip = `${ui.avatar(me, 'sm')}<span class="uc-text"><span class="uc-name truncate">${esc(me.name)}</span><span class="uc-role">${M.isLeader(me) ? 'Líder de alabanza' : me.roles.map(M.posLabel).slice(0, 2).join(' · ')}</span></span>${I('chevron-up', 16)}`;
-    U.$('#user-chip').innerHTML = chip;
-    U.$('#top-user').innerHTML = ui.avatar(me, 'sm');
+    setHTML(U.$('#user-chip'), chip);
+    setHTML(U.$('#top-user'), ui.avatar(me, 'sm'));
     markNav();
   }
 
@@ -166,7 +196,24 @@
     renderShell();
     render(true);
     window.addEventListener('hashchange', () => render(true));
+    let remoteTimer = null;
+    const typing = () => {
+      const a = document.activeElement;
+      return a && main.contains(a) && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit)$/.test(a.type)) || a.isContentEditable);
+    };
+    const remoteRender = () => {
+      remoteTimer = null;
+      if (typing()) { main.addEventListener('focusout', () => setTimeout(remoteRender, 60), { once: true }); return; }
+      renderShell();
+      render(false);
+    };
     App.store.on((state, meta) => {
+      // Cambios de otras personas (o de la base de datos): se juntan en una sola
+      // actualización y esperan si estás escribiendo, para no interrumpirte.
+      if (meta && meta.remote && !meta.reset) {
+        if (!remoteTimer) remoteTimer = setTimeout(remoteRender, 150);
+        return;
+      }
       renderShell();
       render(!!(meta && meta.reset));
     });
