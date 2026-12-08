@@ -48,7 +48,11 @@ App.config = {
   // Puestos del equipo. "voice: true" = puede dirigir una canción.
   positions: [
     { id: 'director',   label: 'Director de alabanza', group: 'voces', voice: true },
-    { id: 'voz',        label: 'Voz principal',        group: 'voces', voice: true },
+    { id: 'voz',        label: 'Vocalista principal',  group: 'voces', voice: true },
+    { id: 'voz1',       label: 'Voz 1',                group: 'voces', voice: true },
+    { id: 'voz2',       label: 'Voz 2',                group: 'voces', voice: true },
+    { id: 'voz3',       label: 'Voz 3',                group: 'voces', voice: true },
+    { id: 'voz4',       label: 'Voz 4',                group: 'voces', voice: true },
     { id: 'coro',       label: 'Coros',                group: 'voces', voice: true },
     { id: 'acustica',   label: 'Guitarra acústica',    group: 'cuerdas' },
     { id: 'electrica',  label: 'Guitarra eléctrica',   group: 'cuerdas' },
@@ -56,6 +60,8 @@ App.config = {
     { id: 'piano',      label: 'Piano',                group: 'teclas' },
     { id: 'teclado',    label: 'Teclado / Synth',      group: 'teclas' },
     { id: 'bateria',    label: 'Batería',              group: 'ritmo' },
+    { id: 'percusion',  label: 'Percusión / cajón',    group: 'ritmo' },
+    { id: 'violin',     label: 'Violín',               group: 'cuerdas' },
     { id: 'sonido',     label: 'Sonido',               group: 'tecnica' },
     { id: 'proyeccion', label: 'Multimedia',           group: 'tecnica' }
   ],
@@ -86,7 +92,9 @@ App.config = {
 
   // Nombre corto y color de cada puesto en el cronograma
   scheduleRoles: {
-    director: { label: 'Dirección', color: '#B45309' }, voz: { label: 'Voz', color: '#7C3AED' }, coro: { label: 'Coros', color: '#9333EA' },
+    director: { label: 'Dirección', color: '#B45309' }, voz: { label: 'Vocalista', color: '#7C3AED' }, coro: { label: 'Coros', color: '#9333EA' },
+    voz1: { label: 'Voz 1', color: '#6D28D9' }, voz2: { label: 'Voz 2', color: '#7E22CE' }, voz3: { label: 'Voz 3', color: '#86198F' }, voz4: { label: 'Voz 4', color: '#9D174D' },
+    percusion: { label: 'Percusión', color: '#0369A1' }, violin: { label: 'Violín', color: '#A16207' },
     acustica: { label: 'Guitarra', color: '#B7791F' }, electrica: { label: 'Eléctrica', color: '#C2410C' }, bajo: { label: 'Bajo', color: '#9F1239' },
     piano: { label: 'Piano', color: '#15803D' }, teclado: { label: 'Teclado', color: '#0F766E' }, bateria: { label: 'Batería', color: '#0E7490' },
     sonido: { label: 'Sonido', color: '#1D4ED8' }, proyeccion: { label: 'Multimedia', color: '#059669' }

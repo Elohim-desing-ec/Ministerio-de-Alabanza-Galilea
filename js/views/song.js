@@ -70,8 +70,14 @@
               arrangement: d.arrangement.split(',').map((t) => t.trim()).filter(Boolean),
               notes: d.notes, chart: d.chart
             });
+            const hasChords = /\[[A-G]/.test(song.chart || '');
+            let msg = existing ? 'Canción guardada.' : 'Canción agregada al repertorio.';
+            if (song.status === 'pendiente' && M.isLeader() && hasChords) {
+              song.status = 'lista'; song.chordsBy = M.me().id; song.chordsAt = Date.now();
+              msg = 'Acordes listos. Avisamos a quien envió la canción.';
+            }
             const saved = App.actions.saveSong(song);
-            ui.toast(existing ? 'Canción guardada.' : 'Canción agregada al repertorio.');
+            ui.toast(msg);
             if (!existing) App.router.go('cancion', saved.id);
           }
         }
@@ -160,14 +166,20 @@
         return;
       }
       const leader = M.isLeader();
+      const canKey = M.canChangeKey();
+      const seesChords = M.seesChords();
+      const showChords = seesChords && vs.chords;
       const notation = App.store.state.prefs.notation;
-      const target = vs.keys[s.id] || s.key;
+      const target = canKey ? (vs.keys[s.id] || s.key) : s.key;
+      const author = s.createdBy ? M.member(s.createdBy) : null;
+      const pending = s.status === 'pendiente';
+      const setlistEvs = leader ? M.upcoming({ days: 60 }) : M.setlistEvents();
       const n = C.semitones(s.key, target);
       const keys = C.keysFor(s.key);
       const sections = C.sectionNames(s.chart);
       const arrangement = (s.arrangement && s.arrangement.length) ? s.arrangement : sections;
       const used = M.songEvents(s.id).slice(0, 5);
-      const upcoming = M.upcoming({ days: 60 });
+      const upcoming = setlistEvs;
       const links = M.songLinks(s.id);
 
       root.innerHTML = `
@@ -175,7 +187,7 @@
           <header class="view-head">
             <div class="titles">
               <a class="back-link" href="#canciones">${I('chevron-left', 16)} Canciones</a>
-              <h1 class="view-title">${esc(s.title)}</h1>
+              <h1 class="view-title">${esc(s.title)}${pending ? ' <span class="pill pill--warn song-pending">Pendiente de acordes</span>' : ''}</h1>
               <p class="muted">${esc(s.artist || '')}</p>
               <div class="song-meta">
                 <span class="meta-item"><span class="eyebrow">Original</span>${ui.keyBadge(s.key)}</span>
@@ -186,23 +198,29 @@
               </div>
             </div>
             <div class="view-actions">
+              ${M.canProject() ? `<button class="btn btn--ghost" data-act="project">${I('expand', 16)} Proyectar</button>` : ''}
               <button class="btn btn--ghost" data-act="stage">${I('stage', 16)} Escenario</button>
-              <button class="btn btn--ghost" data-act="practice">${I('metronome', 16)} Ensayar</button>
-              ${upcoming.length && leader ? `<button class="btn btn--ghost" data-act="add-to-event">${I('plus', 16)} A un evento</button>` : ''}
-              ${leader ? `<button class="btn btn--primary" data-act="edit">${I('edit', 16)} Editar</button>` : ''}
+              ${seesChords ? `<button class="btn btn--ghost" data-act="practice">${I('metronome', 16)} Ensayar</button>` : ''}
+              ${upcoming.length ? `<button class="btn btn--ghost" data-act="add-to-event">${I('plus', 16)} Al listado</button>` : ''}
+              ${leader && pending ? `<button class="btn btn--primary" data-act="edit">${I('guitar', 16)} Poner acordes</button>`
+                : M.canEditSong(s) ? `<button class="btn btn--primary" data-act="edit">${I('edit', 16)} ${leader ? 'Editar' : 'Corregir letra'}</button>` : ''}
             </div>
           </header>
 
+          ${pending ? `<div class="notice notice--warn">${I('guitar', 16)}<span>${author ? `<strong>${esc(author.name)}</strong> envió esta canción` : 'Canción enviada por un cantante'}${s.createdAt ? ` el ${U.fmtDate(U.ymd(new Date(s.createdAt)), 'short')}` : ''}. ${leader ? 'Falta que pongas los acordes: toca <strong>Poner acordes</strong>, escríbelos entre corchetes sobre la letra y guarda.' : 'El líder de alabanza le pondrá los acordes.'}</span></div>`
+            : author && s.chordsBy ? `<p class="xsmall faint">Letra enviada por ${esc(author.name)} · acordes por ${esc((M.member(s.chordsBy) || {}).name || 'el líder')}.</p>` : ''}
+          ${!seesChords ? `<div class="notice">${I('mic', 16)}<span>Vista de <strong>letra</strong> para ${M.isMultimedia() && !M.isSinger() ? 'multimedia' : 'cantantes'}. Tono: <strong class="mono">${esc(C.formatKey(target, notation))}</strong> (solo el líder lo cambia).</span></div>` : ''}
+
           <div class="chart-toolbar" role="toolbar" aria-label="Opciones de la hoja">
-            <div class="tb-group">
+            ${canKey ? `<div class="tb-group">
               <span class="tb-label">Tono</span>
               <button class="btn btn--ghost btn--icon btn--sm" data-act="down" aria-label="Bajar medio tono">${I('minus', 14)}</button>
               <label class="sr-only" for="song-key">Tonalidad</label>
               <select class="select select--sm mono tb-key" id="song-key">${keys.map((k) => `<option value="${k}" ${k === target ? 'selected' : ''}>${esc(C.formatKey(k, notation))}</option>`).join('')}</select>
               <button class="btn btn--ghost btn--icon btn--sm" data-act="up" aria-label="Subir medio tono">${I('plus', 14)}</button>
               ${n ? `<button class="btn btn--plain btn--sm" data-act="reset">Original</button>` : ''}
-            </div>
-            <div class="tb-group">
+            </div>` : `<div class="tb-group"><span class="tb-label">Tono</span>${ui.keyBadge(target)}</div>`}
+            ${seesChords ? `<div class="tb-group">
               <label class="tb-label" for="song-capo">Capo</label>
               <select class="select select--sm mono" id="song-capo">${[0, 1, 2, 3, 4, 5, 6, 7].map((c) => `<option value="${c}" ${c === vs.capo ? 'selected' : ''}>${c === 0 ? 'Sin capo' : c}</option>`).join('')}</select>
             </div>
@@ -210,9 +228,9 @@
               <button class="${notation === 'letras' ? 'is-on' : ''}" data-notation="letras" title="Americana">C D E</button>
               <button class="${notation === 'latino' ? 'is-on' : ''}" data-notation="latino" title="Latina">Do Re Mi</button>
               <button class="${notation === 'numeros' ? 'is-on' : ''}" data-notation="numeros" title="Números (Nashville)">1 2 3</button>
-            </div>
+            </div>` : ''}
             <div class="tb-group">
-              <button class="btn btn--sm ${vs.chords ? 'btn--ghost' : 'btn--primary'}" data-act="chords">${vs.chords ? 'Solo letra' : 'Ver acordes'}</button>
+              ${seesChords ? `<button class="btn btn--sm ${vs.chords ? 'btn--ghost' : 'btn--primary'}" data-act="chords">${vs.chords ? 'Solo letra' : 'Ver acordes'}</button>` : ''}
               <button class="btn btn--ghost btn--icon btn--sm" data-act="smaller" aria-label="Letra más pequeña">A−</button>
               <button class="btn btn--ghost btn--icon btn--sm" data-act="bigger" aria-label="Letra más grande">A+</button>
               <button class="btn btn--icon btn--sm ${vs.cols ? 'btn--primary' : 'btn--ghost'}" data-act="cols" aria-label="Dos columnas">${I('columns', 15)}</button>
@@ -220,7 +238,7 @@
             </div>
           </div>
 
-          ${vs.capo ? `<div class="notice">${I('guitar', 16)}<span>Capo en el traste ${vs.capo}: toca las formas de <strong class="mono">${esc(C.formatKey(C.transposeKey(target, -vs.capo), notation))}</strong> y suena en <strong class="mono">${esc(C.formatKey(target, notation))}</strong>.</span></div>` : ''}
+          ${vs.capo && seesChords ? `<div class="notice">${I('guitar', 16)}<span>Capo en el traste ${vs.capo}: toca las formas de <strong class="mono">${esc(C.formatKey(C.transposeKey(target, -vs.capo), notation))}</strong> y suena en <strong class="mono">${esc(C.formatKey(target, notation))}</strong>.</span></div>` : ''}
 
           <div class="song-layout">
             <article class="sheet">
@@ -231,8 +249,8 @@
                 </div>
                 ${leader && sections.length ? `<label class="sr-only" for="arr-add">Agregar sección</label><select class="select select--sm arr-add" id="arr-add"><option value="">+ Sección</option>${sections.map((x) => `<option>${esc(x)}</option>`).join('')}</select>` : ''}
               </div>
-              <div class="chart ${vs.chords ? '' : 'chart--lyrics'} ${vs.cols ? 'chart--cols' : ''}" style="--chart-size:${vs.size}px" id="song-chart">
-                ${C.render(s.chart, { n, capo: vs.capo, key: s.key, mode: notation, arrangement })}
+              <div class="chart ${showChords ? '' : 'chart--lyrics'} ${vs.cols ? 'chart--cols' : ''}" style="--chart-size:${vs.size}px" id="song-chart">
+                ${C.render(s.chart, { n, capo: seesChords ? vs.capo : 0, key: s.key, mode: notation, arrangement })}
               </div>
             </article>
 
@@ -281,9 +299,10 @@
         switch (b.dataset.act) {
           case 'add-link': App.forms.songLink(s.id); break;
           case 'practice': stopScroll(); App.stage.openSong(s.id, target, { practice: true, music: true }); break;
-          case 'up': setKey(C.transposeKey(target, 1)); break;
-          case 'down': setKey(C.transposeKey(target, -1)); break;
-          case 'reset': setKey(s.key); break;
+          case 'up': if (canKey) setKey(C.transposeKey(target, 1)); break;
+          case 'down': if (canKey) setKey(C.transposeKey(target, -1)); break;
+          case 'reset': if (canKey) setKey(s.key); break;
+          case 'project': stopScroll(); App.projection.openSong(s.id); break;
           case 'chords': vs.chords = !vs.chords; App.app.refresh(); break;
           case 'smaller': vs.size = Math.max(13, vs.size - 1); App.app.refresh(); break;
           case 'bigger': vs.size = Math.min(30, vs.size + 1); App.app.refresh(); break;
@@ -294,14 +313,14 @@
             else { vs.speed = 1; stopScroll(); }
             App.app.refresh();
             break;
-          case 'stage': stopScroll(); App.stage.openSong(s.id, target); break;
-          case 'edit': App.forms.song(s); break;
+          case 'stage': stopScroll(); App.stage.openSong(s.id, target, { chords: seesChords }); break;
+          case 'edit': if (M.canEditSong(s)) { if (leader) App.forms.song(s); else App.forms.songSubmit(s); } break;
           case 'add-to-event': addToEvent(s, target, upcoming); break;
         }
       });
 
       root.addEventListener('change', (e) => {
-        if (e.target.id === 'song-key') setKey(e.target.value);
+        if (e.target.id === 'song-key' && canKey) setKey(e.target.value);
         if (e.target.id === 'song-capo') { vs.capo = Number(e.target.value); App.app.refresh(); }
         if (e.target.id === 'arr-add' && e.target.value) {
           App.actions.saveSong(Object.assign(U.clone(s), { arrangement: arrangement.concat(e.target.value) }));
@@ -323,7 +342,7 @@
 
   function addToEvent(s, key, upcoming) {
     ui.modal({
-      title: 'Agregar a un evento',
+      title: 'Agregar al listado de un culto',
       body: `<div class="menu-list">${upcoming.map((e) => {
         const has = e.setlist.some((it) => it.songId === s.id);
         return `<button class="menu-item" data-ev="${esc(e.id)}" ${has ? 'disabled' : ''}>${ui.typeTag(e.type)}<span class="grow"><span class="strong">${esc(e.title)}</span><span class="xsmall faint">${U.fmtDate(e.date, 'short')} · ${U.fmtTime(e.time)}${has ? ' · ya está en el setlist' : ''}</span></span>${has ? I('check', 16) : I('plus', 16)}</button>`;
@@ -332,7 +351,7 @@
     }).body.addEventListener('click', (e) => {
       const b = e.target.closest('[data-ev]');
       if (!b || b.disabled) return;
-      App.actions.addSong(b.dataset.ev, s.id, key);
+      App.actions.addSong(b.dataset.ev, s.id, M.canChangeKey() ? key : s.key);
       b.disabled = true;
       b.querySelector('.xsmall').textContent += ' · agregada';
       ui.toast(`"${s.title}" agregada en ${C.formatKey(key, App.store.state.prefs.notation)}.`);

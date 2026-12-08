@@ -53,6 +53,7 @@
               <button type="button" class="btn btn--soft" data-li="new">${I('plus', 14)} Agregar</button>
             </div>
           </details>
+          ${M.canWriteSongs() ? `<p class="xsmall muted li-write">¿Tienes la letra? <button type="button" class="btn btn--plain btn--sm" data-li="write">${I('music', 13)} Escríbela o sube el PDF</button> y queda en el repertorio para que el líder le ponga los acordes.</p>` : ''}
         </div>
         <div class="field"><label class="field-label" for="li-note">Indicaciones para el equipo (opcional)</label>
           <textarea class="textarea" id="li-note" rows="2" placeholder="Ej.: la segunda la empezamos solo con piano">${esc(note)}</textarea></div>`,
@@ -69,6 +70,12 @@
       ]
     });
 
+    m.body.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-li="write"]')) return;
+      m.close();
+      App.forms.songSubmit();
+    });
+
     const list = m.body.querySelector('#li-items');
     const results = m.body.querySelector('#li-results');
     const q = m.body.querySelector('#li-q');
@@ -83,7 +90,8 @@
             <div class="grow stack-sm li-main">
               <span class="strong small truncate">${esc(it.title)}${s ? '' : ' <span class="tag">Nueva</span>'}</span>
               <div class="li-fields">
-                ${s ? `<select class="select select--sm mono" data-li-f="key" aria-label="Tono">${C.keysFor(s.key).map((k) => `<option value="${k}" ${k === it.key ? 'selected' : ''}>${esc(C.formatKey(k, App.store.state.prefs.notation))}</option>`).join('')}</select>`
+                ${s && !M.canChangeKey() ? `<span title="Solo el líder de alabanza cambia el tono">${ui.keyBadge(it.key || s.key)}</span>`
+                  : s ? `<select class="select select--sm mono" data-li-f="key" aria-label="Tono">${C.keysFor(s.key).map((k) => `<option value="${k}" ${k === it.key ? 'selected' : ''}>${esc(C.formatKey(k, App.store.state.prefs.notation))}</option>`).join('')}</select>`
                   : `<input class="input input--sm mono li-key" data-li-f="key" value="${esc(it.key)}" placeholder="Tono" maxlength="4" aria-label="Tono">`}
                 <input class="input input--sm" data-li-f="link" value="${esc(it.link)}" placeholder="Link de referencia (YouTube, Spotify…)" inputmode="url" aria-label="Link de referencia">
                 ${info ? App.media.badge(info) : ''}

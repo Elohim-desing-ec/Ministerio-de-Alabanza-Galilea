@@ -96,3 +96,29 @@ a.song-tr:hover { background: var(--surface-2); text-decoration: none; }
 @media (max-width: 700px) {
   .song-editor { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---- Armar el listado desde el repertorio ---- */
+.build-bar { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--glass-border); background: linear-gradient(180deg, rgb(255 255 255 / .04), rgb(255 255 255 / .01)), var(--glass-fill); }
+.build-bar.is-on { border-color: rgb(55 129 252 / .45); box-shadow: 0 0 0 1px rgb(55 129 252 / .18), 0 18px 40px -26px rgb(25 81 252 / .8); }
+.build-bar-main { display: flex; align-items: flex-end; gap: 12px; }
+.build-bar-icon { width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #3781FC, #0B2CB1); }
+.build-bar-main .grow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.build-bar-sum { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.song-table.is-build .song-tr { grid-template-columns: minmax(0, 2.2fr) 70px 120px minmax(0, 1.4fr) 110px 150px; }
+.song-build-cell { display: flex; justify-content: flex-end; }
+.song-table.is-build .song-name a { color: var(--ink); }
+.notice--btn { width: 100%; text-align: left; cursor: pointer; }
+@media (max-width: 640px) {
+  .song-table.is-build .song-tr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name key" "meta add"; }
+  .song-table.is-build .song-tr > :nth-child(6) { grid-area: add; display: flex; }
+  .build-bar-main { align-items: stretch; }
+  .build-bar-icon { display: none; }
+}
+
+/* Etiqueta de canción enviada por un cantante, esperando acordes */
+.song-pending {
+  display: inline-flex; align-items: center; vertical-align: middle; margin-left: 10px;
+  padding: 4px 10px; border-radius: 999px; font-family: var(--font-body); font-size: 12px; font-weight: 700; letter-spacing: .02em;
+  color: var(--warn); background: var(--warn-soft); border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+}
+@media (max-width: 640px) { .song-pending { display: flex; width: max-content; margin: 8px 0 0; } }

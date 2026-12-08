@@ -450,7 +450,7 @@
             <button class="${st.mode === 'latino' ? 'is-on' : ''}" data-mode="latino">Do</button>
             <button class="${st.mode === 'numeros' ? 'is-on' : ''}" data-mode="numeros">1</button>
           </div>
-          <button class="stage-btn ${st.chords ? '' : 'is-off'}" data-act="chords">${st.chords ? 'Acordes' : 'Solo letra'}</button>
+          ${st.lyricsOnly ? '' : `<button class="stage-btn ${st.chords ? '' : 'is-off'}" data-act="chords">${st.chords ? 'Acordes' : 'Solo letra'}</button>`}
           <button class="stage-btn" data-act="smaller" aria-label="Letra más pequeña">A−</button>
           <button class="stage-btn" data-act="bigger" aria-label="Letra más grande">A+</button>
           <button class="stage-btn ${st.scrolling ? 'is-live' : ''}" data-act="scroll" aria-label="Desplazamiento automático">${I(st.scrolling ? 'pause' : 'arrow-down', 14)} <span class="mono">${st.speed}×</span></button>
@@ -870,7 +870,7 @@
         refreshPanel();
         return;
       case 'panel': st.panel = !st.panel; keepScroll(draw); return;
-      case 'chords': st.chords = !st.chords; break;
+      case 'chords': if (!st.lyricsOnly) st.chords = !st.chords; break;
       case 'smaller': st.size = Math.max(16, st.size - 2); break;
       case 'bigger': st.size = Math.min(48, st.size + 2); break;
       case 'scroll':
@@ -941,6 +941,9 @@
   function open(opts) {
     if (el) close();
     st = Object.assign({ index: 0, mode: App.store.state.prefs.notation, chords: true, size: 26, scrolling: false, speed: 1, acc: 0, panel: false, panelTab: 'mezcla', bpm: {}, feel: {}, loaded: null }, opts);
+    // Cantantes y multimedia: solo la letra (no pueden activar los acordes)
+    st.lyricsOnly = !App.model.seesChords();
+    if (st.lyricsOnly) st.chords = false;
     if (opts && opts.practice) st.panel = true;
     if (opts && opts.music) { st.panel = true; st.panelTab = 'musica'; }
     el = document.createElement('div');

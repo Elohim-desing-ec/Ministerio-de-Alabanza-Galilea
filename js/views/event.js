@@ -143,6 +143,7 @@
       <div class="row-between">
         <p class="small muted">${U.plural(ev.setlist.length, 'canción', 'canciones')} · ${U.fmtMinutes(total)} aprox.</p>
         <div class="row">
+          ${ev.setlist.length && M.canProject() ? `<button class="btn ${M.isMultimedia() && !leader ? 'btn--primary' : 'btn--ghost'} btn--sm" data-act="project">${I('expand', 14)} Proyección</button>` : ''}
           ${ev.setlist.length ? `<button class="btn btn--ghost btn--sm" data-act="stage">${I('stage', 14)} Modo escenario</button>` : ''}
           ${ev.setlist.length ? `<button class="btn btn--ghost btn--sm" data-act="practice">${I('metronome', 14)} Ensayar con la música</button>` : ''}
           ${leader ? `<button class="btn btn--soft btn--sm" data-act="ai-setlist">${I('sparkle', 14)} Sugerir con IA</button>` : ''}
@@ -452,6 +453,7 @@
           case 'add-song': App.forms.songPicker(ev.id); break;
           case 'ai-setlist': App.ai.askAbout(`Sugiere un setlist para "${ev.title}" del ${U.fmtDate(ev.date, 'long')}. ${ev.notes ? 'Notas: ' + ev.notes : ''}`.trim(), ev.id); break;
           case 'stage': App.stage.openEvent(ev.id); break;
+          case 'project': App.projection.openEvent(ev.id); break;
           case 'practice': App.stage.openEvent(ev.id, 0, { practice: true, music: true }); break;
           case 'share-link': App.forms.shareLink(ev.id, btn.dataset.song || null); break;
           case 'up': A.moveSong(ev.id, idx, idx - 1); break;

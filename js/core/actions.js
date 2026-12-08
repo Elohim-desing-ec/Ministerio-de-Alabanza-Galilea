@@ -131,6 +131,27 @@
     return song;
   };
 
+  /** Un cantante envía una canción (letra; el líder le pondrá los acordes). */
+  A.submitSong = (data, memberId = App.model.me().id) => {
+    const song = Object.assign({
+      id: U.uid('s'), title: '', artist: '', key: 'C', bpm: 0, time: '4/4', tempo: 'media', duration: 300,
+      tags: [], arrangement: [], notes: '', chart: '', links: []
+    }, data, { status: App.model.isLeader() ? 'lista' : 'pendiente', createdBy: memberId, createdAt: Date.now() });
+    store.upsert('songs', song);
+    return song;
+  };
+
+  /** Borra los mensajes de chats de cultos que ya pasaron (solo el líder puede). */
+  A.purgePastEventChats = () => {
+    const s = store.state;
+    const today = U.today();
+    const live = new Set(s.events.filter((e) => e.date >= today).map((e) => e.id));
+    const keep = (m) => m.channel === 'general' || m.channel === 'lideres' || live.has(m.channel);
+    const n = (s.messages || []).filter((m) => !keep(m)).length;
+    if (n) store.update((st) => { st.messages = st.messages.filter(keep); });
+    return n;
+  };
+
   A.deleteSong = (id) => store.update((s) => {
     s.songs = s.songs.filter((x) => x.id !== id);
     s.events.forEach((e) => { e.setlist = e.setlist.filter((it) => it.songId !== id); });

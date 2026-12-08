@@ -37,8 +37,19 @@
         if (a.memberId && a.status === 'declined') add({ key: `decl:${ev.id}:${a.slot}:${a.memberId}`, kind: 'declined', ev, a, who: M.member(a.memberId) });
       }));
     }
-    const order = { invite: 0, today: 1, tomorrow: 2, list: 3, declined: 4 };
-    return Array.from(map.values()).sort((x, y) => (order[x.kind] - order[y.kind]) || (x.ev.date < y.ev.date ? -1 : 1));
+    // Canciones: al líder le llegan las que esperan acordes; a quien la envió, cuando ya los tiene
+    if (M.isLeader(me)) {
+      M.pendingSongs().forEach((sg) => add({ key: `song:${sg.id}`, kind: 'song', song: sg, who: M.member(sg.createdBy) }));
+    }
+    const twoWeeks = Date.now() - 14 * 864e5;
+    M.songs().forEach((sg) => {
+      if (sg.createdBy === me.id && sg.status === 'lista' && sg.chordsAt && sg.chordsAt > twoWeeks && sg.chordsBy !== me.id) {
+        add({ key: `songok:${sg.id}:${sg.chordsAt}`, kind: 'songok', song: sg });
+      }
+    });
+    const order = { invite: 0, today: 1, tomorrow: 2, list: 3, song: 4, songok: 5, declined: 6 };
+    const dateOf = (it) => (it.ev ? it.ev.date : '');
+    return Array.from(map.values()).sort((x, y) => (order[x.kind] - order[y.kind]) || (dateOf(x) < dateOf(y) ? -1 : 1));
   }
 
   const isNew = (it) => it.kind === 'invite' || !st.seen[it.key];
@@ -81,6 +92,8 @@
       case 'tomorrow': return { title: 'Mañana te toca servir', body: `${it.ev.title} · ${U.fmtTime(it.ev.time)} · ${role(it)}` };
       case 'today': return { title: 'Hoy te toca servir', body: `${it.ev.title} · ${U.fmtTime(it.ev.time)} · ${role(it)}` };
       case 'list': return { title: 'Llegó el listado', body: `${it.by ? U.firstName(it.by.name) : 'Un cantante'} envió el listado para ${it.ev.title}. Revisa las canciones y ensaya con los links.` };
+      case 'song': return { title: 'Canción para poner acordes', body: `${it.who ? U.firstName(it.who.name) : 'Un cantante'} envió "${it.song.title}". Ponle los acordes para que el equipo la tenga.` };
+      case 'songok': return { title: 'Tu canción ya tiene acordes', body: `"${it.song.title}" ya está lista en el repertorio, con acordes.` };
       case 'declined': return { title: 'Alguien no puede', body: `${it.who ? it.who.name : 'Alguien'} no puede en ${it.ev.title} (${U.fmtDate(it.ev.date, 'short')}) · ${role(it)}` };
       default: return { title: 'Aviso', body: '' };
     }
@@ -91,7 +104,7 @@
   // ---------------------------------------------------------------------
   function rowHTML(it) {
     const t = textOf(it);
-    const icon = { invite: 'bell', tomorrow: 'clock', today: 'clock', list: 'list', declined: 'alert' }[it.kind];
+    const icon = { invite: 'bell', tomorrow: 'clock', today: 'clock', list: 'list', declined: 'alert', song: 'guitar', songok: 'music' }[it.kind];
     return `
       <div class="nt-row nt-row--${it.kind} ${isNew(it) ? 'is-new' : ''}">
         <span class="nt-icon">${I(icon, 16)}</span>
@@ -100,6 +113,7 @@
           <span class="small muted">${esc(t.body)}</span>
           ${it.kind === 'invite' ? `<div class="row"><button class="btn btn--ok btn--sm" data-nt="accept" data-ev="${esc(it.ev.id)}" data-slot="${esc(it.a.slot)}">${I('check', 14)} Acepto</button><button class="btn btn--ghost btn--sm" data-nt="decline" data-ev="${esc(it.ev.id)}" data-slot="${esc(it.a.slot)}">No puedo</button><a class="btn btn--plain btn--sm" href="#evento-${esc(it.ev.id)}" data-close>Ver</a></div>`
             : it.kind === 'list' ? `<div class="row"><a class="btn btn--soft btn--sm" href="#evento-${esc(it.ev.id)}" data-close data-tab="setlist">${I('list', 14)} Ver listado</a></div>`
+            : it.song ? `<div class="row"><a class="btn btn--soft btn--sm" href="#cancion-${esc(it.song.id)}" data-close>${I('music', 14)} ${it.kind === 'song' ? 'Poner acordes' : 'Ver la canción'}</a></div>`
             : `<div class="row"><a class="btn btn--plain btn--sm" href="#evento-${esc(it.ev.id)}" data-close>Ver el culto</a></div>`}
         </div>
       </div>`;
@@ -182,7 +196,7 @@
       if (!['invite', 'tomorrow', 'today', 'list'].includes(it.kind)) return;
       st.sys[it.key] = Date.now();
       const t = textOf(it);
-      if (document.hidden) systemNotify(t.title, t.body, it.key, `#evento-${it.ev.id}`);
+      if (document.hidden) systemNotify(t.title, t.body, it.key, it.song ? `#cancion-${it.song.id}` : `#evento-${it.ev.id}`);
       if (!document.hidden && (it.kind === 'tomorrow' || it.kind === 'today')) ui.toast(`${t.title}: ${t.body}`, { kind: 'info', timeout: 6000, action: { label: 'Ver', onClick: () => App.router.go('evento', it.ev.id) } });
       if (!document.hidden && it.kind === 'list') ui.toast(t.body, { kind: 'info', timeout: 6000, action: { label: 'Ver', onClick: () => { App.viewState.event.tab = 'setlist'; App.router.go('evento', it.ev.id); } } });
     });

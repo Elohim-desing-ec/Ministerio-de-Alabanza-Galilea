@@ -4,6 +4,18 @@ App web para organizar un ministerio de alabanza grande: agenda, equipo con vari
 
 Está hecha con HTML, CSS y JavaScript puros. No hay que instalar ni compilar nada.
 
+
+## Roles en el ministerio
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Líder de alabanza** | Todo: equipo, cultos, canciones, acordes, **tono** (solo el líder lo cambia) y ajustes. |
+| **Cantantes** (vocalista principal, voz 1 a 4, coros) | Ven **solo la letra**. Envían canciones (escriben, pegan la letra o suben el PDF); quedan *pendientes de acordes* hasta que el líder los pone. Arman y envían el listado de los cultos donde cantan, también desde **Canciones**. |
+| **Instrumentistas** (batería, piano, guitarras, bajo, percusión, violín) | Ven la hoja con acordes en el tono que puso el líder, capo y modo ensayo. |
+| **Multimedia** | Ve solo la letra y tiene la **Proyección**: diapositivas por partes, lo que sigue, Negro/Logo y una ventana aparte para el proyector. |
+
+Los chats de cada culto aparecen solos y se borran cuando el culto ya pasó.
+
 ## Cómo abrirla
 
 - **En la web:** https://elohim-desing-ec.github.io/Ministerio-de-Alabanza-Galilea/
@@ -55,7 +67,7 @@ La app guarda todo en una base de datos compartida (Supabase), así cada persona
 - Proyecto de Supabase **elohim-inventario**, en tablas propias que empiezan con `galilea_` (no toca las tablas del inventario).
 - `galilea_items`: personas, canciones, eventos, mensajes, equipos y ajustes (una fila por cada uno).
 - `galilea_perfiles`: quién puede entrar y quién es líder.
-- Reglas de seguridad (RLS): solo quien tiene perfil en Galilea puede ver los datos; solo los líderes cambian personas, canciones y eventos; los músicos solo pueden actualizar eventos (confirmar), su propia ficha y el chat.
+- Reglas de seguridad (RLS): solo quien tiene perfil en Galilea puede ver los datos; solo los líderes cambian personas, canciones y eventos; los músicos solo pueden actualizar eventos (confirmar), su propia ficha y el chat. Los cantantes pueden crear y corregir solo sus propias canciones mientras están *pendientes de acordes*.
 - Función del servidor `galilea-usuarios`: crea, cambia y borra cuentas. Solo responde a líderes.
 - Las cuentas usan correos internos `usuario@galilea.example.com`; nadie recibe correos.
 

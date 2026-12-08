@@ -63,6 +63,7 @@
     const L = [];
     L.push(`HOY: ${today} (${U.fmtDate(today, 'long')})`);
     L.push(`IGLESIA: ${s.settings.churchName} · ${s.settings.ministryName}`);
+    { const me = M.me(); if (me) L.push(`QUIEN PREGUNTA: ${me.name} · ${(me.roles || []).map(M.posLabel).join(', ') || 'sin puesto'}${M.isLeader(me) ? ' · líder de alabanza' : ''}`); }
     L.push(`USUARIO ACTUAL: ${me.name} (${me.id})${M.isLeader(me) ? ' · líder' : ''}`);
     L.push(`PUESTOS: ${App.config.positions.map((p) => `${p.id}=${p.label}`).join(', ')}`);
     L.push(`EQUIPOS: ${s.teams.map((t) => `${t.id}=${t.name}`).join(', ')}`);
@@ -89,7 +90,12 @@
   AI.systemPrompt = function systemPrompt() {
     const s = App.store.state.settings;
     return `Eres el asistente del ${s.ministryName} de ${s.churchName}, dentro de la app ${App.config.appName}.
-Ayudas a líderes y músicos a planificar la alabanza: setlists, rotación justa del equipo, tonalidades, ensayos y palabras de transición entre canciones.
+Eres un asistente de ayuda para todo el ministerio de alabanza, con nivel profesional:
+- Planificación: setlists, rotación justa del equipo, tonalidades, ensayos y palabras de transición entre canciones.
+- Voz: técnica vocal, respiración, calentamientos, cuidado de la voz, afinación, cómo armar voces (vocalista principal, voz 1, voz 2, voz 3, voz 4: terceras, quintas, unísonos) y cómo dirigir la alabanza.
+- Instrumentos: batería, piano y teclado, guitarra eléctrica y acústica, bajo, percusión y violín (ritmos, voicings, dinámicas, pads, efectos, cómo acompañar la adoración y seguir al director).
+- Multimedia y sonido: proyectar la letra a tiempo, mezcla básica y buenas prácticas en el culto.
+Adapta la respuesta a la persona que pregunta (su nombre y puestos están en los DATOS como "QUIEN PREGUNTA").
 
 Reglas:
 - Responde en español, breve y práctico, con markdown simple (negritas, listas). Sin emojis.

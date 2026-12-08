@@ -128,6 +128,7 @@
     const next = mine[0] || null;
     const pending = mine.filter((x) => x.assignment.status === 'pending');
     const nextAny = M.nextEvent((e) => e.assignments.some((a) => a.memberId));
+    const projEv = M.nextEvent((e) => e.setlist && e.setlist.length);
     const st = nextAny ? M.eventStats(nextAny) : null;
     const pct = st && st.total ? Math.round((st.confirmed / st.total) * 100) : 0;
     const R = 40, len = 2 * Math.PI * R;
@@ -152,6 +153,8 @@
             ${next && next.assignment.status === 'pending' ? `<button class="btn btn--primary" data-act="confirm" data-ev="${esc(next.event.id)}" data-slot="${esc(next.assignment.slot)}">${I('check', 16)} Acepto</button>` : ''}
             ${next ? `<a class="btn ${next.assignment.status === 'pending' ? 'btn--ghost' : 'btn--primary'}" href="#evento-${esc(next.event.id)}">Ver servicio ${I('arrow-right', 15)}</a>` : ''}
             ${leader ? `<button class="btn ${next ? 'btn--ghost' : 'btn--primary'}" data-act="new-event">${I('plus', 16)} Nuevo evento</button>` : ''}
+            ${M.canProject() && projEv ? `<button class="btn btn--ghost" data-act="project" data-ev="${esc(projEv.id)}">${I('expand', 16)} Proyección</button>` : ''}
+            ${!leader && M.canWriteSongs() ? `<button class="btn btn--ghost" data-act="submit-song">${I('music', 16)} Enviar canción</button>` : ''}
             <button class="btn btn--ghost" data-act="ask">${I('sparkle', 16)} Asistente</button>
           </div>
         </article>
@@ -286,6 +289,8 @@
             case 'new-event':
               App.forms.event();
               break;
+            case 'project': App.projection.openEvent(ev); break;
+            case 'submit-song': App.forms.songSubmit(); break;
             case 'ask':
               App.router.go('asistente');
               break;

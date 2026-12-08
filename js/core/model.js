@@ -34,6 +34,29 @@
     return true;
   };
 
+  // ---- Roles y permisos del ministerio ----
+  // Instrumentistas ven acordes; cantantes y multimedia ven solo la letra.
+  const INSTRUMENTS = new Set(['acustica', 'electrica', 'bajo', 'piano', 'teclado', 'bateria', 'percusion', 'violin']);
+  const rolesOf = (m) => (m && m.roles) || [];
+  M.isMultimedia = (m = M.me()) => rolesOf(m).includes('proyeccion');
+  M.playsInstrument = (m = M.me()) => rolesOf(m).some((r) => INSTRUMENTS.has(r));
+  M.isSinger = (m = M.me()) => rolesOf(m).some((r) => M.position(r).voice);
+  /** ¿Ve los acordes? Líder e instrumentistas sí; cantantes y multimedia, solo la letra. */
+  M.seesChords = (m = M.me()) => M.isLeader(m) || M.playsInstrument(m) || !(M.isSinger(m) || M.isMultimedia(m));
+  /** Solo el líder de alabanza cambia el tono de las canciones. */
+  M.canChangeKey = (m = M.me()) => M.isLeader(m);
+  /** Los cantantes (y el líder) pueden escribir o subir canciones. */
+  M.canWriteSongs = (m = M.me()) => M.isLeader(m) || M.isSinger(m);
+  /** Quien envió una canción puede corregirla mientras el líder no le ponga acordes. */
+  M.canEditSong = (s, m = M.me()) => !!s && !!m && (M.isLeader(m) || (s.createdBy === m.id && s.status === 'pendiente'));
+  M.pendingSongs = () => S().songs.filter((s) => s.status === 'pendiente');
+  /** Puede armar el listado de un culto: el líder o quien canta en ese culto. */
+  M.canEditSetlist = (ev, m = M.me()) => !!ev && !!m && (M.isLeader(m) || ev.assignments.some((a) => a.memberId === m.id && a.status !== 'declined' && M.position(a.position).voice));
+  /** Cultos próximos cuyo listado puede armar esta persona. */
+  M.setlistEvents = (m = M.me()) => M.upcoming({ days: 60 }).filter((ev) => M.canEditSetlist(ev, m));
+  /** Puede proyectar: el líder y multimedia (los demás también pueden verla). */
+  M.canProject = (m = M.me()) => M.isLeader(m) || M.isMultimedia(m);
+
   // ---- Puestos ----
   M.position = (id) => App.config.positions.find((p) => p.id === id) || { id, label: id, group: 'voces' };
   M.posLabel = (id) => M.position(id).label;

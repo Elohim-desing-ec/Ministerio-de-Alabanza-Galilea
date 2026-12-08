@@ -7,16 +7,24 @@
 
   const suggestions = () => {
     const song = M.songs()[0];
-    return [
+    const me = M.me();
+    // Ayuda práctica según lo que hace cada persona en el ministerio
+    const help = [];
+    if (M.isSinger(me)) help.push('Dame un calentamiento vocal de 10 minutos antes del culto', '¿Cómo hago una segunda voz (voz 2) sobre la melodía?');
+    if ((me.roles || []).includes('bateria')) help.push('Ritmos de batería para una alabanza lenta de adoración');
+    if ((me.roles || []).includes('piano') || (me.roles || []).includes('teclado')) help.push('Cómo hacer pads y colchones en el piano durante la oración');
+    if ((me.roles || []).includes('electrica')) help.push('Efectos y tonos de guitarra eléctrica para adoración (ambient, delay)');
+    if ((me.roles || []).includes('bajo')) help.push('¿Qué toca el bajo en una canción lenta de adoración?');
+    if (M.isMultimedia(me)) help.push('Consejos para proyectar la letra sin atrasarme');
+    if (!help.length) help.push('Dame un calentamiento vocal de 10 minutos antes del culto', 'Cómo dirigir la alabanza entre canciones');
+    const lead = M.isLeader(me) ? [
       'Arma un setlist para el próximo domingo sobre la gracia',
       'Completa el equipo del próximo servicio por rotación',
-      '¿Quién puede tocar batería el domingo?',
       '¿Quién no ha servido en el último mes?',
       song ? `Transpón «${song.title}» a ${App.chords.transposeKey(song.key, 2)}` : 'Crea un servicio el domingo a las 10 am',
-      'Sugiere palabras de transición para el próximo servicio',
-      'Crea un ensayo el jueves a las 7:30 pm',
-      '¿Cómo va el próximo servicio?'
-    ];
+      'Sugiere palabras de transición para el próximo servicio'
+    ] : ['¿Cómo va el próximo servicio?', 'Sugiere palabras de transición para el próximo servicio'];
+    return help.slice(0, 3).concat(lead).slice(0, 8);
   };
 
   let mounted = null;
