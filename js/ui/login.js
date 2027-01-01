@@ -38,7 +38,7 @@
               <div class="login-card-head">
                 <span class="login-card-badge">${I('hand', 14)} Bienvenido de nuevo</span>
                 <h2 class="login-card-title" id="login-form-title">Inicia sesión</h2>
-                <p class="login-card-sub">Entra con el usuario que te dio el líder de alabanza.</p>
+                <p class="login-card-sub">${esc(s.ministryName)} ${esc(s.churchName)}</p>
               </div>
               <form class="login-form" id="login-form" autocomplete="on" novalidate>
                 <div class="field">

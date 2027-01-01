@@ -17,7 +17,8 @@
     { route: 'estudio', label: 'Estudio', icon: 'wave', match: ['estudio'], more: true },
     { route: 'chat', label: 'Chat', icon: 'chat', match: ['chat'] },
     { route: 'equipo', label: 'Equipo', icon: 'users', match: ['equipo'], more: true },
-    { route: 'asistente', label: 'Asistente', icon: 'sparkle', match: ['asistente'], more: true }
+    { route: 'asistente', label: 'Asistente', icon: 'sparkle', match: ['asistente'], more: true },
+    { route: 'mio', label: 'Mi espacio', icon: 'bookmark', match: ['mio'], more: true, group: 'mine' }
   ];
   // En el celular, Equipo, Asistente y Ajustes van en "Más"
   const MORE = NAV.filter((n) => n.more).map((n) => n.route).concat('ajustes');
@@ -105,8 +106,10 @@
     const badge = (n) => (n.route === 'inicio' && pending ? `<span class="nav-count" title="Confirmaciones pendientes">${pending}</span>`
       : n.route === 'chat' && unread ? `<span class="nav-count nav-count--chat" title="Mensajes sin leer">${unread > 99 ? '99+' : unread}</span>` : '');
 
-    setHTML(U.$('#nav'), NAV.map((n) => `
-      <a class="nav-item" href="#${n.route}" data-route="${n.route}">${I(n.icon, 18)}<span>${n.label}</span>${badge(n)}</a>`).join(''));
+    const navItem = (n) => `
+      <a class="nav-item" href="#${n.route}" data-route="${n.route}">${I(n.icon, 18)}<span>${n.label}</span>${badge(n)}<span class="nav-go">${I('chevron-right', 15)}</span></a>`;
+    setHTML(U.$('#nav'), `<span class="nav-label">Menú</span>${NAV.filter((n) => !n.group).map(navItem).join('')}
+      <hr class="nav-sep"><span class="nav-label">Tuyo</span>${NAV.filter((n) => n.group === 'mine').map(navItem).join('')}`);
 
     setHTML(U.$('#tabbar'), NAV.filter((n) => !n.more).map((n) => `
       <a class="tab" href="#${n.route}" data-route="${n.route}"><span class="tab-icon">${I(n.icon, 20)}${n.route === 'chat' && unread ? '<span class="tab-dot"></span>' : ''}${n.route === 'inicio' && pending ? '<span class="tab-dot tab-dot--warn"></span>' : ''}</span><span>${n.label}</span></a>`).join('') +
@@ -116,7 +119,7 @@
     const avisos = App.notify ? App.notify.count() : 0;
     U.$$('[data-bell-count]').forEach((b) => { b.hidden = !avisos; b.textContent = avisos > 9 ? '9+' : avisos; });
 
-    const chip = `${ui.avatar(me, 'sm')}<span class="uc-text"><span class="uc-name truncate">${esc(me.name)}</span><span class="uc-role">${M.isLeader(me) ? 'Líder de alabanza' : me.roles.map(M.posLabel).slice(0, 2).join(' · ')}</span></span>${I('chevron-up', 16)}`;
+    const chip = `${ui.avatar(me, 'sm')}<span class="uc-text"><span class="uc-name truncate">${esc(me.name)}</span><span class="uc-role">${M.isLeader(me) ? 'Líder de alabanza' : me.roles.map(M.posLabel).slice(0, 2).join(' · ')}</span></span>${I('chevron-right', 16)}`;
     setHTML(U.$('#user-chip'), chip);
     setHTML(U.$('#top-user'), ui.avatar(me, 'sm'));
     markNav();

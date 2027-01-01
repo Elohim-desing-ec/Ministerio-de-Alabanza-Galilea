@@ -143,6 +143,7 @@
       <div class="row-between">
         <p class="small muted">${U.plural(ev.setlist.length, 'canción', 'canciones')} · ${U.fmtMinutes(total)} aprox.</p>
         <div class="row">
+          ${ev.setlist.length ? `<button class="btn btn--ghost btn--sm" data-save-list="${esc(ev.id)}">${I('bookmark', 14)} Guardar en Mi espacio</button>` : ''}
           ${ev.setlist.length && M.canProject() ? `<button class="btn ${M.isMultimedia() && !leader ? 'btn--primary' : 'btn--ghost'} btn--sm" data-act="project">${I('expand', 14)} Proyección</button>` : ''}
           ${ev.setlist.length ? `<button class="btn btn--ghost btn--sm" data-act="stage">${I('stage', 14)} Modo escenario</button>` : ''}
           ${ev.setlist.length ? `<button class="btn btn--ghost btn--sm" data-act="practice">${I('metronome', 14)} Ensayar con la música</button>` : ''}

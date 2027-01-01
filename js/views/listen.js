@@ -24,6 +24,7 @@
           <span class="xsmall faint lk-meta">${App.media.badge(info)}${meta ? ` <span>${meta}</span>` : ''}</span>
         </div>
         <button class="btn btn--soft btn--sm lk-go" data-play="${i}">${I(App.media.playable(info) ? 'play' : 'external', 12)} ${App.media.playable(info) ? 'Escuchar' : 'Abrir'}</button>
+        <button class="btn btn--plain btn--icon btn--sm lk-save ${App.mine && App.mine.hasSong(info ? info.url : link.url) ? 'is-saved' : ''}" data-save-link="${esc(link.url)}" data-save-title="${esc(link.title || '')}" aria-label="Guardar en Mi espacio" title="Guardar en Mi espacio">${I('bookmark', 14)}</button>
         ${canRemove ? `<button class="btn btn--plain btn--icon btn--sm" data-remove-link="${esc(removeKey || link.id)}" aria-label="Quitar link">${I('x', 14)}</button>` : ''}
       </div>`;
   };

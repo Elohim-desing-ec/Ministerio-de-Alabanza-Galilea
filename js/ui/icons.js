@@ -5,6 +5,7 @@
 (function () {
   const P = {
     logo: '<path d="M4.5 15.5a7.5 7.5 0 0 1 15 0"/><circle cx="12" cy="15.6" r="1.7" fill="currentColor" stroke="none"/><path d="M3 19.5h18" opacity=".55"/>',
+    bookmark: '<path d="M6.5 3.5h11a1 1 0 0 1 1 1V21l-6.5-4.2L5.5 21V4.5a1 1 0 0 1 1-1z"/>',
     home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
     calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',

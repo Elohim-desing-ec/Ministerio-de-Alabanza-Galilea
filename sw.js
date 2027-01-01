@@ -3,7 +3,7 @@
    Estrategia: primero la red (siempre lo más nuevo) y, si no hay conexión,
    lo guardado. Las tipografías y el lector de PDF se guardan al usarse.
    ========================================================================= */
-const CACHE = 'selah-galilea-v26';
+const CACHE = 'selah-galilea-v29';
 const SHELL = [
   "./",
   "assets/icon-180.png",
@@ -39,6 +39,7 @@ const SHELL = [
   "css/views/stage.css",
   "css/views/studio.css",
   "css/views/projection.css",
+  "css/views/mine.css",
   "css/views/streak.css",
   "css/views/team.css",
   "index.html",
@@ -66,6 +67,7 @@ const SHELL = [
   "js/core/studio.js",
   "js/core/stemsai.js",
   "js/core/lyricsync.js",
+  "js/core/mine.js",
   "js/core/utils.js",
   "js/core/ytsync.js",
   "js/data/seed.js",
@@ -92,6 +94,7 @@ const SHELL = [
   "js/views/schedule.js",
   "js/views/listen.js",
   "js/views/settings.js",
+  "js/views/mine.js",
   "js/views/song.js",
   "js/views/studio.js",
   "js/views/songs.js",

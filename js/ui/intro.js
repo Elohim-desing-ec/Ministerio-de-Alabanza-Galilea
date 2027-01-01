@@ -1,5 +1,9 @@
 /* =========================================================================
-   GALILEA · Intro al abrir la app (estilo "lanzamiento")
+   GALILEA · Intro al abrir la app (película de marca en blanco y negro)
+   1. "Todo • cambia"  2. "Su amor no."  3. barrido de luz: "Por eso adoramos."
+   4. la estrella  5. estrella + "Galilea" + "Ministerio de Alabanza".
+   (Las piezas AURORA, SILK y la bienvenida también las usan otras pantallas.)
+   ---- historial: antes era estilo "lanzamiento" ----
    Escena 1: del negro nace una aurora azul profundo; el león y "Galilea"
              se revelan de izquierda a derecha desde el desenfoque, con
              partículas de luz en el borde; sale una cápsula de vidrio
@@ -75,30 +79,35 @@
       const church = s.churchName || App.config.churchName;
       const ministry = s.ministryName || App.config.ministryName;
       const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const phrase = ['En', 'espíritu', 'y', 'en', 'verdad'];
 
       const el = document.createElement('div');
-      el.className = 'intro';
+      el.className = 'intro intro--film';
       el.setAttribute('role', 'status');
       el.setAttribute('aria-label', `${ministry} ${church}`);
+      // Intro tipo película de marca (blanco, negro y plata): frases con letra
+      // normal + cursiva elegante, un barrido de luz, el logo y el nombre.
       el.innerHTML = `
-        <div class="ig-scene ig-scene--a" aria-hidden="true">
-          ${AURORA}
-          <div class="ig-lockup">
-            <img class="ig-lion" src="assets/logo.png" alt="">
-            <span class="ig-word">
-              ${Array.from(church).map((ch, i) => `<span class="ig-ch" style="--i:${i}">${ch === ' ' ? '&nbsp;' : esc(ch)}</span>`).join('')}
-              <span class="ig-front"><span class="ig-front-in">${SPARKS}</span></span>
-            </span>
-            <span class="ig-break"></span>
-            <span class="ig-pill"><span>${esc(ministry)}</span></span>
-          </div>
+        <div class="ix-scene ix-1" aria-hidden="true">
+          <p class="ix-line"><span class="ix-sans ix-a">Todo</span><span class="ix-dot"></span><span class="ix-serif ix-b">cambia</span></p>
         </div>
-        <div class="ig-scene ig-scene--b" aria-hidden="true">
-          <span class="ig-dots"></span>
-          ${SILK('ig')}
-          <p class="ig-phrase">${phrase.map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(' ')}</p>
-          <p class="ig-sub">${esc(ministry)} ${esc(church)}</p>
+        <div class="ix-scene ix-2" aria-hidden="true">
+          <p class="ix-line"><span class="ix-serif ix-muted ix-a">Su amor</span> <span class="ix-sans ix-b">no.</span></p>
+        </div>
+        <div class="ix-scene ix-3" aria-hidden="true">
+          <span class="ix-sweep"></span>
+          <p class="ix-line ix-big"><span class="ix-sans">Por eso</span> <span class="ix-serif">adoramos.</span></p>
+        </div>
+        <div class="ix-scene ix-4" aria-hidden="true">
+          <div class="ix-floor">${AURORA}</div>
+          <img class="ix-star" src="assets/logo.png" alt="">
+        </div>
+        <div class="ix-scene ix-5" aria-hidden="true">
+          <div class="ix-floor">${AURORA}</div>
+          <div class="ix-lockup">
+            <img class="ix-logo" src="assets/logo.png" alt="">
+            <span class="ix-name">${esc(church)}</span>
+          </div>
+          <span class="ix-pill">${esc(ministry)}</span>
         </div>
         <div class="intro-foot">
           <p class="intro-status"><span class="typing"><span></span><span></span><span></span></span> Conectando con el ministerio…</p>
@@ -109,7 +118,7 @@
 
       let resolveReady;
       const ready = new Promise((r) => { resolveReady = r; });
-      const minTime = reduce ? 600 : 5600;
+      const minTime = reduce ? 600 : 8700;
       const t = setTimeout(() => resolveReady(), minTime);
       const waitTimer = setTimeout(() => el.classList.add('is-waiting'), minTime + 350);
       const skip = () => { clearTimeout(t); el.classList.add('is-skipped'); resolveReady(); };
