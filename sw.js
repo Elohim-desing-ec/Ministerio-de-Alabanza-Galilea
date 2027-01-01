@@ -3,7 +3,7 @@
    Estrategia: primero la red (siempre lo más nuevo) y, si no hay conexión,
    lo guardado. Las tipografías y el lector de PDF se guardan al usarse.
    ========================================================================= */
-const CACHE = 'selah-galilea-v29';
+const CACHE = 'selah-galilea-v30';
 const SHELL = [
   "./",
   "assets/icon-180.png",
@@ -68,6 +68,7 @@ const SHELL = [
   "js/core/stemsai.js",
   "js/core/lyricsync.js",
   "js/core/mine.js",
+  "js/core/privacy.js",
   "js/core/utils.js",
   "js/core/ytsync.js",
   "js/data/seed.js",
@@ -95,6 +96,7 @@ const SHELL = [
   "js/views/listen.js",
   "js/views/settings.js",
   "js/views/mine.js",
+  "js/views/privacy.js",
   "js/views/song.js",
   "js/views/studio.js",
   "js/views/songs.js",
@@ -111,7 +113,25 @@ const SHELL = [
 
 self.addEventListener('install', (e) => {
   // cache: 'reload' = baja la versión nueva del servidor, no la copia guardada del navegador
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(askOrSkip));
+});
+
+/** Si una pantalla abierta sabe mostrar el aviso "Actualizar", espera a que
+    la persona acepte; si no (versiones viejas o nada abierto), se activa sola. */
+async function askOrSkip() {
+  const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  const answers = await Promise.all(list.map((c) => new Promise((res) => {
+    const ch = new MessageChannel();
+    const t = setTimeout(() => res(false), 1500);
+    ch.port1.onmessage = (ev) => { clearTimeout(t); res(ev.data === 'yes'); };
+    try { c.postMessage('galilea-can-ask', [ch.port2]); } catch (err) { clearTimeout(t); res(false); }
+  })));
+  if (!answers.some(Boolean)) self.skipWaiting();
+}
+
+// La app pide activar la versión nueva (botón "Actualizar" o app en segundo plano)
+self.addEventListener('message', (e) => {
+  if (e.data === 'skip') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {

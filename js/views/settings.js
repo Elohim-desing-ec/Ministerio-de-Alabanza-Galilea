@@ -60,6 +60,8 @@
                 <div class="seg" role="group" aria-label="Formato de hora">
                   ${[['12h', '7:30 p. m.'], ['24h', '19:30']].map(([v, l]) => `<button class="${s.prefs.timeFormat === v ? 'is-on' : ''}" data-pref="timeFormat" data-val="${v}">${l}</button>`).join('')}
                 </div></div>
+              <div class="row"><button class="btn btn--ghost btn--sm" data-act="defaults">${I('refresh', 14)} Restablecer ajustes predeterminados</button></div>
+              <p class="xsmall faint">Predeterminado: tema oscuro, acordes C D E y hora de 12 horas.</p>
             </section>
 
             <section class="panel settings-ai">
@@ -99,6 +101,19 @@
               </details>
               <div class="row"><button class="btn btn--primary btn--sm" data-act="save-ai">${I('check', 14)} Guardar configuración de IA</button><span class="xsmall faint" id="ai-test-out"></span></div>
               <div class="notice">${I('bell', 16)}<span>Sin clave, el asistente usa el motor local (gratis y sin internet). Con una clave gratuita de Gemini o Groq puede conversar con libertad. Cada persona configura su clave en su propio navegador.</span></div>
+            </section>
+
+            <section class="panel">
+              <h2 class="panel-title">${I('eye', 16)} Privacidad y datos</h2>
+              <p class="small muted">Sin cookies de publicidad ni rastreo. <a href="#privacidad">Leer la política de privacidad</a>.</p>
+              <label class="pv-toggle"><input type="checkbox" id="pv-embeds" ${App.privacy.embedsAllowed() ? 'checked' : ''}><span class="grow"><span class="strong small">Reproducir YouTube, Spotify y otros aquí</span><span class="xsmall muted" style="display:block">Pueden usar cookies de esos servicios. Si lo apagas, los links se abren en su propia app.</span></span></label>
+              <p class="xsmall faint" id="pv-usage">Calculando espacio usado…</p>
+              <div class="row pv-clear">
+                <button class="btn btn--ghost btn--sm" data-act="clear-mine">${I('bookmark', 14)} Borrar Mi espacio</button>
+                <button class="btn btn--ghost btn--sm" data-act="clear-studio">${I('wave', 14)} Borrar el Estudio</button>
+                <button class="btn btn--ghost btn--sm" data-act="clear-ai">${I('sparkle', 14)} Borrar la IA descargada</button>
+                <button class="btn btn--danger btn--sm" data-act="clear-all">${I('trash', 14)} Borrar todo de este dispositivo</button>
+              </div>
             </section>
 
             <section class="panel">
@@ -158,7 +173,30 @@
         }
       });
 
+      const pvE = root.querySelector('#pv-embeds');
+      if (pvE) pvE.addEventListener('change', () => { App.privacy.setEmbeds(pvE.checked); ui.toast(pvE.checked ? 'Los reproductores se abrirán aquí.' : 'Los links se abrirán en su propia app o pestaña.'); });
+      App.privacy.usage().then((u) => { const el = root.querySelector('#pv-usage'); if (el) el.textContent = u ? `Esta app ocupa ${(u.used / 1048576).toFixed(1)} MB en este dispositivo.` : ''; });
+
       root.addEventListener('click', async (e) => {
+        const clr = e.target.closest('[data-act^="clear-"], [data-act="defaults"]');
+        if (clr) {
+          const act = clr.dataset.act;
+          if (act === 'defaults') {
+            ['theme', 'notation', 'timeFormat'].forEach((k) => App.store.setPref(k, { theme: 'dark', notation: 'letras', timeFormat: '12h' }[k]));
+            applyTheme('dark'); App.privacy.setEmbeds(true);
+            ui.toast('Ajustes predeterminados restablecidos.');
+            return;
+          }
+          const msg = { 'clear-mine': 'Se borran tus músicas y listados guardados en este dispositivo.', 'clear-studio': 'Se borran las canciones y pistas del Estudio guardadas en este dispositivo. Las pistas del equipo se pueden volver a descargar.', 'clear-ai': 'Se borra la IA descargada (unos 170 MB). Se descargará otra vez si separas una canción.', 'clear-all': 'Se borra todo lo de la app en este dispositivo y se cierra tu sesión. Los datos del equipo siguen en la base de datos.' }[act];
+          const ok = await ui.confirm({ title: 'Borrar datos', message: msg, confirmLabel: 'Borrar', danger: true });
+          if (!ok) return;
+          if (act === 'clear-mine') await App.privacy.clearMine();
+          if (act === 'clear-studio') await App.privacy.clearStudio();
+          if (act === 'clear-ai') await App.privacy.clearAI();
+          if (act === 'clear-all') { try { if (App.cloud && App.cloud.enabled) await App.cloud.signOut(); } catch (err) { /* nada */ } await App.privacy.clearAll(); location.replace(location.pathname); return; }
+          ui.toast('Borrado.'); App.app.refresh();
+          return;
+        }
         const pref = e.target.closest('[data-pref]');
         if (pref) {
           App.store.setPref(pref.dataset.pref, pref.dataset.val);

@@ -49,25 +49,53 @@
     });
   }
 
-  function register() {
-    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-      // Si ya había una versión instalada y llega una nueva, recargar una vez
-      // para que se vea al instante (sin esperar la copia guardada del navegador).
-      const hadController = !!navigator.serviceWorker.controller;
-      let reloaded = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!hadController || reloaded) return;
-        reloaded = true;
-        location.reload();
-      });
-      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' })
-        .then((reg) => {
-          // Buscar actualizaciones al volver a la app
-          document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
-        })
-        .catch(() => { /* sin modo sin conexión */ });
-    }
+  // ---------------------------------------------------------------------
+  // Actualizaciones: la versión nueva se baja sola y se ofrece con un aviso.
+  // Si la app está en segundo plano, se aplica sin molestar.
+  // ---------------------------------------------------------------------
+  let waitingSW = null, banner = null;
+  function applyUpdate() { if (waitingSW) waitingSW.postMessage('skip'); }
+  function offerUpdate(sw) {
+    waitingSW = sw;
+    if (document.hidden) { applyUpdate(); return; }
+    if (banner) return;
+    banner = document.createElement('div');
+    banner.className = 'upd-banner';
+    banner.setAttribute('role', 'status');
+    banner.innerHTML = `<span class="upd-dot"></span><span class="grow"><strong>Hay una versión nueva</strong><span class="xsmall">Actualiza para ver las mejoras.</span></span><button class="btn btn--primary btn--sm" data-upd="go">Actualizar</button><button class="btn btn--plain btn--icon btn--sm" data-upd="later" aria-label="Después">✕</button>`;
+    banner.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-upd]');
+      if (!b) return;
+      if (b.dataset.upd === 'go') { b.disabled = true; b.textContent = 'Actualizando…'; applyUpdate(); }
+      else { banner.remove(); banner = null; }
+    });
+    document.body.appendChild(banner);
   }
 
-  App.pwa = { install, isStandalone, isIOS, register };
+  function register() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+    // La versión nueva pregunta si esta pantalla sabe mostrar el aviso
+    navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'galilea-can-ask' && e.ports && e.ports[0]) e.ports[0].postMessage('yes'); });
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      const watch = (sw) => sw && sw.addEventListener('statechange', () => { if (sw.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(sw); });
+      if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+      watch(reg.installing);
+      reg.addEventListener('updatefound', () => watch(reg.installing));
+      const check = () => reg.update().catch(() => {});
+      setInterval(check, 30 * 60 * 1000);      // cada 30 minutos con la app abierta
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { if (waitingSW) applyUpdate(); }   // en segundo plano: aplicar
+        else check();                                            // al volver: buscar
+      });
+    }).catch(() => { /* sin modo sin conexión */ });
+  }
+
+  App.pwa = { install, isStandalone, isIOS, register, applyUpdate };
 })();

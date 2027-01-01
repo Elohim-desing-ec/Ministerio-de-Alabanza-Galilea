@@ -150,6 +150,71 @@
     setStatus('ok');
   };
 
+  // ---------------------------------------------------------------------
+  // Varias personas a la vez: mezcla de 3 vías
+  // Si otra persona cambió la misma fila (p. ej. confirmó en el mismo culto)
+  // desde la última vez que la bajamos, se combinan los dos cambios campo por
+  // campo en vez de que el último pise al otro.
+  // ---------------------------------------------------------------------
+  const same = (a, b) => canon(a) === canon(b);
+  const keyOf = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? (o.slot != null ? 's:' + o.slot : o.id != null ? 'i:' + o.id : null) : null);
+  function merge3(base, mine, theirs) {
+    if (same(mine, base)) return theirs;      // yo no lo cambié: vale lo del servidor
+    if (same(theirs, base) || same(mine, theirs)) return mine;  // solo yo lo cambié
+    const isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+    if (isObj(mine) && isObj(theirs)) {
+      const b = isObj(base) ? base : {}, out = {};
+      new Set([...Object.keys(b), ...Object.keys(mine), ...Object.keys(theirs)]).forEach((k) => {
+        const inM = k in mine, inT = k in theirs, inB = k in b;
+        if (inB && !inM && same(theirs[k], b[k])) return;         // yo lo borré
+        if (inB && !inT && same(mine[k], b[k])) return;           // el otro lo borró
+        const v = merge3(b[k], inM ? mine[k] : b[k], inT ? theirs[k] : b[k]);
+        if (v !== undefined) out[k] = v;
+      });
+      return out;
+    }
+    // Listas con clave (puestos por "slot", cosas con "id"): se mezclan elemento por elemento
+    if (Array.isArray(mine) && Array.isArray(theirs) && mine.concat(theirs).every((x) => keyOf(x))) {
+      const bm = new Map((Array.isArray(base) ? base : []).map((x) => [keyOf(x), x]));
+      const mm = new Map(mine.map((x) => [keyOf(x), x])), tm = new Map(theirs.map((x) => [keyOf(x), x]));
+      const order = theirs.map(keyOf).concat(mine.map(keyOf).filter((k) => !tm.has(k)));
+      const out = [];
+      order.forEach((k) => {
+        const b = bm.get(k), m = mm.get(k), t = tm.get(k);
+        if (!m && b && same(t, b)) return;   // yo lo quité
+        if (!t && b && same(m, b)) return;   // el otro lo quitó
+        out.push(merge3(b, m || b || t, t || b || m));
+      });
+      return out;
+    }
+    return mine; // mismo dato cambiado por los dos: gana el último (yo)
+  }
+
+  /** Trae las filas del servidor y mezcla si alguien más las cambió. */
+  async function mergeKnown(c, col, list) {
+    const { data, error } = await c.from(TABLE).select('id, data').eq('coleccion', col).in('id', list.map((u) => u.row.id));
+    if (error || !data) return;
+    const server = new Map(data.map((r) => [r.id, r.data]));
+    const changed = [];
+    list.forEach((u) => {
+      const sv = server.get(u.row.id);
+      if (sv === undefined) return;
+      const baseJ = snap.get(u.key);
+      if (canon(sv) === baseJ) return;           // nadie más lo tocó
+      const merged = merge3(JSON.parse(baseJ), u.row.data, sv);
+      u.row = Object.assign({}, u.row, { data: merged });
+      u.j = canon(merged);
+      changed.push({ col, data: merged });
+    });
+    if (changed.length) {
+      App.store.update((s) => changed.forEach(({ col: cc, data: d }) => {
+        if (cc === 'settings') { s.settings = Object.assign({}, s.settings, d); return; }
+        const arr = s[cc] || []; const i = arr.findIndex((x) => x.id === d.id); if (i >= 0) arr[i] = d;
+      }), { remote: true });
+    }
+  }
+  cloud._merge3 = merge3; // para pruebas
+
   /** Envía al servidor solo lo que cambió. */
   cloud.push = async function push() {
     if (!cloud.enabled || !cloud.profile) return;
@@ -177,6 +242,7 @@
         const list = upserts[col];
         const fresh = list.filter((u) => !snap.has(u.key));
         const known = list.filter((u) => snap.has(u.key));
+        if (known.length) { try { await mergeKnown(c, col, known); } catch (e) { /* si falla, se guarda como antes */ } }
         if (fresh.length) {
           const { error } = leader
             ? await c.from(TABLE).upsert(fresh.map((u) => u.row), { onConflict: 'coleccion,id' })

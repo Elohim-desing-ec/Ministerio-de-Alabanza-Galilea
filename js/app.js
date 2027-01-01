@@ -227,6 +227,7 @@
     App.store.on(() => App.notify.checkSoon());
     document.addEventListener('visibilitychange', () => { if (!document.hidden) App.notify.checkSoon(); });
     setTimeout(() => App.notify.check(), 1200);
+    setTimeout(() => App.privacy && App.privacy.banner(), 1800);
     // Los chats de cultos que ya pasaron se borran solos (lo hace el líder, que tiene permiso)
     const purge = () => { if (M.isLeader()) { try { App.actions.purgePastEventChats(); } catch (e) { /* nada */ } } };
     setTimeout(purge, 4000);

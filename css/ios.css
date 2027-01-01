@@ -252,3 +252,28 @@ body { background-attachment: scroll; }
 .tab-dot { background: #E5484D !important; box-shadow: 0 0 8px rgb(229 72 77 / .7); }
 .bell-dot { background: #E5484D !important; }
 @media (min-width: 901px) { .sidebar .nav-item { padding-block: 7px; } .sidebar .nav { gap: 0; } .nav-label { padding-top: 6px; } .nav-sep, .sidebar-foot::before { margin: 6px 8px; } }
+
+/* Aviso de versión nueva */
+.upd-banner { position: fixed; z-index: 1200; left: 50%; bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px) + 16px); transform: translateX(-50%); width: min(440px, calc(100vw - 24px)); display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 18px; background: linear-gradient(180deg, #1E1E22, #111113); border: 1px solid rgb(255 255 255 / .14); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .9); color: #fff; animation: ios-pop 480ms var(--ease-spring) both; }
+.upd-banner .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.upd-banner .xsmall { color: #A8A8AE; }
+.upd-dot { width: 9px; height: 9px; border-radius: 50%; background: #E5484D; box-shadow: 0 0 10px rgb(229 72 77 / .7); flex-shrink: 0; }
+@media (min-width: 901px) { .upd-banner { bottom: 24px; } }
+
+/* Privacidad */
+.pv-banner { position: fixed; z-index: 1150; left: 50%; bottom: calc(var(--tabbar-h, 0px) + env(safe-area-inset-bottom, 0px) + 16px); transform: translateX(-50%); width: min(560px, calc(100vw - 24px)); display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 20px; background: linear-gradient(180deg, #1E1E22, #111113); border: 1px solid rgb(255 255 255 / .14); box-shadow: 0 24px 60px -20px rgb(0 0 0 / .9); color: #EDEDEF; animation: ios-pop 480ms var(--ease-spring) both; transition: opacity 300ms, transform 300ms; }
+.pv-banner.is-leaving { opacity: 0; transform: translate(-50%, 10px); }
+.pv-banner p { margin: 0; line-height: 1.5; color: #C9C9CE; }
+.pv-banner a { color: #fff; text-decoration: underline; }
+.pv-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+@media (min-width: 901px) { .pv-banner { bottom: 24px; } }
+.pv-toggle { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); cursor: pointer; }
+.pv-toggle input { margin-top: 3px; width: 18px; height: 18px; accent-color: #E4E4E7; flex-shrink: 0; }
+.pv-clear { flex-wrap: wrap; }
+.pv-doc h2 { font-size: var(--fs-lg); margin: 18px 0 8px; }
+.pv-doc h2:first-child { margin-top: 0; }
+.pv-doc ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; line-height: 1.55; color: var(--ink-2); }
+.pv-doc strong { color: var(--ink); }
+/* Centrado de los avisos sin depender de transform (la animación lo usa) */
+.pv-banner, .upd-banner { left: 0 !important; right: 0 !important; margin-inline: auto; transform: none; }
+.pv-banner.is-leaving { transform: translateY(10px); }

@@ -41,6 +41,9 @@
   ui.playLinks = (links, start = 0, extra) => {
     const items = links.map((l) => App.player.itemOf(l, extra));
     const info = App.media.parse(items[start] && items[start].url);
+    // Sin permiso para reproductores de terceros (cookies): abrir en su app
+    const thirdParty = info && !['audio', 'video'].includes(info.kind);
+    if (info && thirdParty && App.privacy && !App.privacy.embedsAllowed()) { window.open(info.url, '_blank', 'noopener'); return; }
     if (info && !App.media.playable(info) && items.length === 1) { window.open(info.url, '_blank', 'noopener'); return; }
     App.player.play(items, start);
   };
