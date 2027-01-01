@@ -192,5 +192,5 @@ body.no-scroll { overflow: hidden; }
 
 /* Logo Galilea (león) */
 .brand-mark, .topbar .brand-mark { background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0; }
-.brand-mark .lion-logo { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 14px rgb(25 81 252 / .45)); }
+.brand-mark .lion-logo { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 4px 14px rgb(105 105 107 / .45)); }
 .login-card--wait { align-items: center; text-align: center; }

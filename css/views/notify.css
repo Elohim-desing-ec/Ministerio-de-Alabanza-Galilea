@@ -21,13 +21,13 @@
 .nt-row.is-new { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
 .nt-icon { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); }
 .nt-row--tomorrow .nt-icon, .nt-row--today .nt-icon { background: var(--warn-soft); color: var(--warn); }
-.nt-row--list .nt-icon { background: rgb(94 231 240 / .14); color: var(--brand-cyan); }
+.nt-row--list .nt-icon { background: rgb(227 227 229 / .14); color: var(--brand-cyan); }
 .nt-row--declined .nt-icon { background: var(--bad-soft); color: var(--bad); }
 .ok-text { color: var(--ok); }
 
 /* Ventana "Te asignaron un servicio" */
 .nt-invite { display: flex; gap: 14px; padding: 14px; border-radius: 16px; border: 1px solid var(--glass-border); background: var(--surface-2); box-shadow: inset 4px 0 0 var(--tc); }
-.nt-date { width: 54px; height: 58px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(170deg, #3781FC, #0B2CB1); color: #fff; }
+.nt-date { width: 54px; height: 58px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 12px; background: linear-gradient(170deg, #8D8D8F, #3F3F41); color: #fff; }
 .nt-date span:first-child { font-family: var(--font-display); font-size: 22px; font-weight: 800; line-height: 1; }
 .nt-date span:last-child { font-size: 11px; font-weight: 700; text-transform: uppercase; }
 
@@ -49,7 +49,7 @@
 .li-result:hover { background: var(--nav-active); }
 .li-new summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--accent-text); padding: 4px 0; }
 .li-new-row { display: grid; grid-template-columns: minmax(0, 1fr) 110px auto; gap: 6px; margin-top: 8px; }
-.li-banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--glass-border); background: radial-gradient(80% 140% at 0% 50%, rgb(94 231 240 / .1), transparent 70%), var(--glass-fill); }
+.li-banner { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--glass-border); background: radial-gradient(80% 140% at 0% 50%, rgb(227 227 229 / .1), transparent 70%), var(--glass-fill); }
 .sl-row--free .sl-title { font-weight: 600; }
 
 @media (max-width: 640px) {

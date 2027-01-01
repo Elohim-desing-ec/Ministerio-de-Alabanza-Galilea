@@ -164,7 +164,7 @@
           <span class="bn-cap">Equipo del próximo culto</span>
           <div class="bn-row">
             <span class="bn-ring">
-              <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bn-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EE7F0"/><stop offset="1" stop-color="#5C9BFF"/></linearGradient></defs>
+              <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="bn-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3E3E5"/><stop offset="1" stop-color="#A6A6A8"/></linearGradient></defs>
                 <circle class="track" cx="50" cy="50" r="${R}" fill="none" stroke-width="9"/>
                 <circle class="bar" cx="50" cy="50" r="${R}" fill="none" stroke-width="9" stroke-dasharray="${len.toFixed(1)}" stroke-dashoffset="${(len * (1 - pct / 100)).toFixed(1)}" style="--len:${len.toFixed(1)}"/></svg>
               <b>${pct}%</b>

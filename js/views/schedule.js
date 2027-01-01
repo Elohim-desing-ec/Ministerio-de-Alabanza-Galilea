@@ -272,7 +272,7 @@
 
     // Encabezado
     const g = ctx.createLinearGradient(0, 0, W, headH);
-    g.addColorStop(0, '#0B2CB1'); g.addColorStop(0.55, '#1951FC'); g.addColorStop(1, '#16A6B6');
+    g.addColorStop(0, '#3F3F41'); g.addColorStop(0.55, '#69696B'); g.addColorStop(1, '#9E9EA0');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, headH);
     ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(0, 0, 260, headH);
     ctx.fillStyle = '#FFFFFF'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
@@ -283,7 +283,7 @@
     ctx.globalAlpha = 1;
 
     // Días de la semana
-    ctx.fillStyle = '#111827'; ctx.fillRect(0, headH, W, dowH);
+    ctx.fillStyle = '#101012'; ctx.fillRect(0, headH, W, dowH);
     ctx.fillStyle = '#FFFFFF'; ctx.font = `700 19px ${FONT}`;
     DOW.forEach((d, i) => ctx.fillText(d.toUpperCase(), colW * i + colW / 2, headH + dowH / 2));
 
@@ -292,7 +292,7 @@
       w.cells.forEach((cell, c) => {
         const x = colW * c;
         ctx.fillStyle = '#FDE68A'; ctx.fillRect(x, yy, colW, dayH);
-        ctx.fillStyle = '#1F2937'; ctx.font = `700 17px ${FONT}`;
+        ctx.fillStyle = '#28282A'; ctx.font = `700 17px ${FONT}`;
         ctx.fillText(cell.out ? '' : String(Number(cell.day.slice(8))).padStart(2, '0'), x + colW / 2, yy + dayH / 2);
         ctx.fillStyle = cell.out || !cell.evs.length ? '#E5E7EB' : '#FFFFFF';
         ctx.fillRect(x, yy + dayH, colW, w.h);
@@ -314,7 +314,7 @@
             ctx.textAlign = 'left';
             ctx.fillStyle = r.color; ctx.fillText(lbl, sx, ty);
             ctx.fillRect(sx, ty + size / 2 + 1, ctx.measureText(lbl).width, 1.5);
-            ctx.fillStyle = p ? '#111827' : '#9CA3AF'; ctx.fillText(name, sx + wl, ty);
+            ctx.fillStyle = p ? '#101012' : '#9CA3AF'; ctx.fillText(name, sx + wl, ty);
             ctx.textAlign = 'center';
             ty += lineH;
           });

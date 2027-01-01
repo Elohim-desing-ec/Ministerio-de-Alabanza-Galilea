@@ -12,10 +12,10 @@
     soundcloud: { label: 'SoundCloud',  color: '#FF7A1A' },
     deezer:     { label: 'Deezer',      color: '#A238FF' },
     apple:      { label: 'Apple Music', color: '#FA4E6E' },
-    drive:      { label: 'Google Drive', color: '#4C8BF5' },
-    audio:      { label: 'Audio',       color: '#5EE7F0' },
-    video:      { label: 'Video',       color: '#6FA8FF' },
-    link:       { label: 'Link',        color: '#A3B4D1' }
+    drive:      { label: 'Google Drive', color: '#959597' },
+    audio:      { label: 'Audio',       color: '#E3E3E5' },
+    video:      { label: 'Video',       color: '#B3B3B5' },
+    link:       { label: 'Link',        color: '#B7B7B9' }
   };
 
   const AUDIO_EXT = /\.(mp3|m4a|aac|ogg|oga|wav|flac|opus)(\?|#|$)/i;
