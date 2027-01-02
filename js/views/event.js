@@ -444,7 +444,7 @@
         if (rml) { A.removeEventLink(ev.id, rml.dataset.removeLink); ui.toast('Link quitado.'); return; }
 
         const open = e.target.closest('[data-open]');
-        if (open) { App.viewState.song.keys[open.dataset.open] = open.dataset.key; App.router.go('cancion', open.dataset.open); return; }
+        if (open) { App.viewState.song.eventId = ev.id; App.router.go('cancion', open.dataset.open); return; }
 
         const btn = e.target.closest('[data-act]');
         if (!btn) return;

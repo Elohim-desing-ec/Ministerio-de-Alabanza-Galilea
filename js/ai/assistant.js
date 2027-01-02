@@ -218,6 +218,7 @@ Otros formatos válidos:
         const idx = ev.setlist.findIndex((it) => it.songId === a.songId);
         if (idx >= 0) App.actions.updateSetItem(a.eventId, idx, { key: a.key });
       }
+      App.viewState.song.eventId = a.eventId || null;
       App.viewState.song.keys[a.songId] = a.key;
       App.router.go('cancion', a.songId);
     }

@@ -23,6 +23,7 @@
   const Y = App.yt;
   const ytOn = () => { const c = curItem(); return !!(c && Y.isActive(c.song.id)); };
   let unsubY = null;
+  let unsubS = null;
 
   function items() {
     if (st.eventId) {
@@ -961,6 +962,10 @@
     unsub = P.on(onEngine);
     unsubF = F.on(onFollow);
     unsubY = Y.on(onYt);
+    // Si el líder cambia el tono con el escenario abierto, la hoja se actualiza sola
+    const keysNow = () => items().map((x) => `${x.song.id}:${x.key}`).join('|');
+    let lastKeys = keysNow();
+    unsubS = App.store.on(() => { const k = keysNow(); if (k !== lastKeys) { lastKeys = k; keepScroll(draw); } });
     el.addEventListener('change', (e) => {
       const f = e.target.closest('[data-fl-file]');
       if (!f || !f.files || !f.files[0]) return;
@@ -984,6 +989,8 @@
     Y.close(false);
     if (unsubY) unsubY();
     unsubY = null;
+    if (unsubS) unsubS();
+    unsubS = null;
     if (unsubF) unsubF();
     unsubF = null;
     setScrolling(false);

@@ -115,7 +115,10 @@
   });
 
   A.updateSetItem = (eventId, index, patch) => store.update((s) => {
-    Object.assign(findEvent(s, eventId).setlist[index], patch);
+    const it = findEvent(s, eventId).setlist[index];
+    // Si cambia el tono, queda anotado para avisar al equipo de ese culto
+    if (patch.key && patch.key !== it.key) Object.assign(it, { keyAt: Date.now(), keyBy: App.model.me().id });
+    Object.assign(it, patch);
   });
 
   A.setSetlist = (eventId, items) => store.update((s) => {

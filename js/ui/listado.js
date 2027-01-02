@@ -31,7 +31,7 @@
     if (!canCreate(ev)) { ui.toast('El listado lo arman los cantantes de este culto o el líder.', { kind: 'info' }); return; }
     const items = ev.setlist.map((it) => {
       const s = M.song(it.songId);
-      return { songId: s ? s.id : null, title: s ? s.title : (it.title || 'Canción'), key: it.key || (s && s.key) || '', link: linkFor(ev, it) };
+      return { songId: s ? s.id : null, title: s ? s.title : (it.title || 'Canción'), key: it.key || (s && s.key) || '', link: linkFor(ev, it), leaderId: it.leaderId || null, notes: it.notes || '' };
     });
     let note = (ev.list && ev.list.note) || '';
 
@@ -162,7 +162,7 @@
       const ev = s.events.find((e) => e.id === eventId);
       if (!ev) return;
       ev.setlist = items.map((it) => {
-        const item = { songId: it.songId || null, key: it.key || '', leaderId: voice, notes: '' };
+        const item = { songId: it.songId || null, key: it.key || '', leaderId: it.leaderId || voice, notes: it.notes || '' }; // respeta quién dirige
         if (!it.songId) item.title = it.title;
         if (it.link) item.link = it.link;
         return item;

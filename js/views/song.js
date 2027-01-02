@@ -6,7 +6,7 @@
 (function () {
   const U = App.utils, M = App.model, ui = App.ui, I = App.icon, esc = U.esc, C = App.chords;
 
-  const vs = App.viewState.song = { keys: {}, capo: 0, chords: true, size: 17, cols: false, scrolling: false, speed: 1 };
+  const vs = App.viewState.song = { keys: {}, eventId: null, capo: 0, chords: true, size: 17, cols: false, scrolling: false, speed: 1 };
   let raf = null;
 
   // ---------------------------------------------------------------------
@@ -185,7 +185,7 @@
 
   App.views.cancion = {
     title: 'Canción',
-    onLeave: () => { stopScroll(); stopKaraoke(); },
+    onLeave: () => { stopScroll(); stopKaraoke(); vs.eventId = null; },
     render(root, id) {
       const s = M.song(id);
       if (!s) {
@@ -197,7 +197,10 @@
       const seesChords = M.seesChords();
       const showChords = seesChords && vs.chords;
       const notation = App.store.state.prefs.notation;
-      const target = canKey ? (vs.keys[s.id] || s.key) : s.key;
+      // El tono del culto manda. Sin culto: el líder prueba tonos y el equipo ve el original.
+      const keyEv = M.songKeyEvent(s.id, vs.eventId);
+      const keyIdx = keyEv ? keyEv.setlist.findIndex((it) => it.songId === s.id && it.key) : -1;
+      const target = keyEv ? keyEv.setlist[keyIdx].key : canKey ? (vs.keys[s.id] || s.key) : s.key;
       const author = s.createdBy ? M.member(s.createdBy) : null;
       const pending = s.status === 'pendiente';
       const setlistEvs = leader ? M.upcoming({ days: 60 }) : M.setlistEvents();
@@ -239,6 +242,9 @@
           ${pending ? `<div class="notice notice--warn">${I('guitar', 16)}<span>${author ? `<strong>${esc(author.name)}</strong> envió esta canción` : 'Canción enviada por un cantante'}${s.createdAt ? ` el ${U.fmtDate(U.ymd(new Date(s.createdAt)), 'short')}` : ''}. ${leader ? 'Falta que pongas los acordes: toca <strong>Poner acordes</strong>, escríbelos entre corchetes sobre la letra y guarda.' : 'El líder de alabanza le pondrá los acordes.'}</span></div>`
             : author && s.chordsBy ? `<p class="xsmall faint">Letra enviada por ${esc(author.name)} · acordes por ${esc((M.member(s.chordsBy) || {}).name || 'el líder')}.</p>` : ''}
           ${!seesChords ? `<div class="notice">${I('mic', 16)}<span>Vista de <strong>letra</strong> para ${M.isMultimedia() && !M.isSinger() ? 'multimedia' : 'cantantes'}. Tono: <strong class="mono">${esc(C.formatKey(target, notation))}</strong> (solo el líder lo cambia).</span></div>` : ''}
+
+          ${keyEv ? `<div class="notice">${I('calendar', 16)}<span>Tono para <a class="strong" href="#evento-${esc(keyEv.id)}">${esc(keyEv.title)}</a> (${U.fmtDate(keyEv.date, 'short')}): <strong class="mono">${esc(C.formatKey(target, notation))}</strong>.${canKey ? ' Si lo cambias aquí, le llega al equipo de ese día.' : ''}</span></div>`
+            : canKey && n ? `<div class="notice">${I('music', 16)}<span>Estás probando este tono solo para ti. Para que le llegue al equipo, cámbialo en el listado del culto.</span></div>` : ''}
 
           <div class="chart-toolbar" role="toolbar" aria-label="Opciones de la hoja">
             ${canKey ? `<div class="tb-group">
@@ -307,7 +313,11 @@
           </div>
         </div>`;
 
-      const setKey = (k) => { vs.keys[s.id] = k; App.app.refresh(); };
+      const setKey = (k) => {
+        if (keyEv) { App.actions.updateSetItem(keyEv.id, keyIdx, { key: k }); return; }
+        vs.keys[s.id] = k;
+        App.app.refresh();
+      };
 
       root.addEventListener('click', (e) => {
         const nb = e.target.closest('[data-notation]');

@@ -45,6 +45,17 @@
   M.seesChords = (m = M.me()) => M.isLeader(m) || M.playsInstrument(m) || !(M.isSinger(m) || M.isMultimedia(m));
   /** Solo el líder de alabanza cambia el tono de las canciones. */
   M.canChangeKey = (m = M.me()) => M.isLeader(m);
+  /**
+   * Culto cuyo tono manda al abrir una canción: el culto desde donde se abrió o,
+   * para el equipo, el próximo en el que sirve y se toca esa canción.
+   */
+  M.songKeyEvent = (songId, eventId = null, m = M.me()) => {
+    const has = (ev) => !!ev && ev.setlist.some((it) => it.songId === songId && it.key);
+    const from = eventId && M.event(eventId);
+    if (has(from)) return from;
+    if (!m || M.canChangeKey(m)) return null; // el líder parte del tono original del repertorio
+    return M.upcoming().find((ev) => has(ev) && ev.assignments.some((a) => a.memberId === m.id && a.status !== 'declined')) || null;
+  };
   /** Los cantantes (y el líder) pueden escribir o subir canciones. */
   M.canWriteSongs = (m = M.me()) => M.isLeader(m) || M.isSinger(m);
   /** Quien envió una canción puede corregirla mientras el líder no le ponga acordes. */
