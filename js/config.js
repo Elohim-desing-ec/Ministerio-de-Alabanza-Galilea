@@ -21,8 +21,8 @@ App.config = {
   // la seguridad la ponen las reglas (RLS) de las tablas galilea_*.
   // Deja url vacío para usar la app solo en el navegador (sin base de datos).
   supabase: {
-    url: 'https://kucrypxgjptsdjxsmvce.supabase.co',
-    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt1Y3J5cHhnanB0c2RqeHNtdmNlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM3OTk5NTksImV4cCI6MjEwOTM3NTk1OX0.64ZWNzo2ncHF_X31A3kbCC-JMRAJgJN1KXZcmnOm3VE',
+    url: 'https://qrwesnhwdzltyqcfwmbs.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFyd2Vzbmh3ZHpsdHlxY2Z3bWJzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg4ODUwNTUsImV4cCI6MjExNDQ2MTA1NX0.VnWFrIHfpZYSVsV7s0COTj4hgCu-unWE9PyJfYLfk-I',
     emailDomain: 'galilea.example.com',
     usersFunction: 'galilea-usuarios'
   },

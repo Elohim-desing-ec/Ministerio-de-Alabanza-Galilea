@@ -73,7 +73,7 @@ La app guarda todo en una base de datos compartida (Supabase), así cada persona
 
 ### Cómo está armada la base
 
-- Proyecto de Supabase **elohim-inventario**, en tablas propias que empiezan con `galilea_` (no toca las tablas del inventario).
+- Proyecto de Supabase propio del ministerio (`qrwesnhwdzltyqcfwmbs`), en tablas que empiezan con `galilea_`. Para crearla de nuevo: `supabase/galilea.sql` y la función `supabase/functions/galilea-usuarios`.
 - `galilea_items`: personas, canciones, eventos, mensajes, equipos y ajustes (una fila por cada uno).
 - `galilea_perfiles`: quién puede entrar y quién es líder.
 - Reglas de seguridad (RLS): solo quien tiene perfil en Galilea puede ver los datos; solo los líderes cambian personas, canciones y eventos; los músicos solo pueden actualizar eventos (confirmar), su propia ficha y el chat. Los cantantes pueden crear y corregir solo sus propias canciones mientras están *pendientes de acordes*.
